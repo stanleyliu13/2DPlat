@@ -40,43 +40,39 @@ public class DestructibleTiles : MonoBehaviour
 
     private void OnCollisionStay2D(Collision2D collision)
     {
+        if (!collision.gameObject.CompareTag("CanBreakWall")) return;
 
-
-        HashSet<Vector3Int> uniqueCells = new HashSet<Vector3Int>(); // To store unique cell positions
-        if (collision.gameObject.CompareTag("CanBreakWall"))
+        CircleCollider2D circle = collision.collider as CircleCollider2D;
+        if (circle != null)
         {
 
-            foreach (ContactPoint2D hit in collision.contacts)
+            // World-space center and radius (accounts for offset and scale)
+            Vector2 center = circle.bounds.center;
+            float radius = circle.bounds.extents.x;
+
+            // Pad by half a cell so a tile counts if any part of it is inside the circle
+            Vector3 cellSize = destructibletilemap.cellSize;
+            float pad = Mathf.Max(cellSize.x, cellSize.y) * 0.5f;
+            float checkRadius = radius + pad;
+
+            Vector3Int min = destructibletilemap.WorldToCell(circle.bounds.min);
+            Vector3Int max = destructibletilemap.WorldToCell(circle.bounds.max);
+
+            for (int x = min.x - 1; x <= max.x + 1; x++)
             {
+                for (int y = min.y - 1; y <= max.y + 1; y++)
+                {
+                    Vector3Int cell = new Vector3Int(x, y, 0);
+                    if (!destructibletilemap.HasTile(cell)) continue;
 
-                for(int i =-2; i <= 2; i++) { 
-                    for(int j = -2; j <= 2; j++)
+                    Vector2 cellCenter = destructibletilemap.GetCellCenterWorld(cell);
+                    if (Vector2.Distance(center, cellCenter) <= checkRadius)
                     {
-                        Vector2 offset = new Vector2(i - 1, j - 1); // Offsets to check the surrounding tiles
-                        Vector2 checkPosition = hit.point + offset * destructibletilemap.cellSize; // Calculate the position to check
-                        Vector3Int cellPositionToCheck = destructibletilemap.WorldToCell(checkPosition); // Convert to cell position
-
-
-                        uniqueCells.Add(cellPositionToCheck); // Add the cell position to the HashSet
-
+                        destructibletilemap.SetTile(cell, null);
                     }
                 }
-
-
             }
         }
-
-
-        foreach (Vector3Int cellPositionToCheck in uniqueCells)
-        {
-            if (destructibletilemap.HasTile(cellPositionToCheck))
-            {
-                destructibletilemap.SetTile(cellPositionToCheck, null); // Destroy the tile
-                destructibletilemap.RefreshTile(cellPositionToCheck); // Refresh the tilemap
-            }
-        }
-
-
     }
 
 

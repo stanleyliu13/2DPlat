@@ -28,6 +28,8 @@ public class SwordMasterMovement : MonoBehaviour
     float waittimer = 0.4f;
     [SerializeField] GameObject ghostSword;
 
+    PlayerEnergyControl pec;
+
 
 
     float runspeedincrease = 0f;
@@ -137,13 +139,17 @@ public class SwordMasterMovement : MonoBehaviour
         anim= GetComponent<Animator>();
         coll = GetComponent<BoxCollider2D>();
         tf = GetComponent<Transform>(); 
+        pec = FindObjectOfType<PlayerEnergyControl>();
         player = FindObjectOfType<PlayerMovement>();
         sprite  = GetComponent<SpriteRenderer>();   
         damagecoll= FindObjectOfType<dcoll>();
         initscale = transform.localScale;
+        gravScale = rb.gravityScale;
 
-        
+
     }
+
+    float gravScale = 1f;
 
     float lastval = 0f;
 
@@ -153,8 +159,9 @@ public class SwordMasterMovement : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        rb.gravityScale = gravScale * pec.timeScale * pec.timeScale ;
 
-
+        anim.speed = pec.timeScale;
         disttoplayer = Vector2.Distance(rb.position, player.rb.position);
 
         float hdiste = -(rb.position.x - player.gameObject.GetComponent<Rigidbody2D>().position.x);
@@ -216,10 +223,10 @@ public class SwordMasterMovement : MonoBehaviour
                 if (runchose)
                 {
 
-                    runspeedincrease += 30f * Time.deltaTime;
+                    runspeedincrease += 30f * Time.deltaTime * pec.timeScale;
                     anim.SetInteger("animState", (int)AnimState.running);
 
-                    rb.velocity = new Vector2(movespeed * dirX + runspeedincrease * dirX, rb.velocity.y);
+                    rb.velocity = new Vector2((movespeed * dirX + runspeedincrease * dirX) * pec.timeScale, rb.velocity.y);
 
                 }
 
@@ -248,7 +255,7 @@ public class SwordMasterMovement : MonoBehaviour
         {
             if(waittimer > 0)
             {
-                waittimer -= Time.deltaTime;
+                waittimer -= Time.deltaTime * pec.timeScale;
 
             }
             else
@@ -322,11 +329,17 @@ public class SwordMasterMovement : MonoBehaviour
             }
 
         }
+        if (pec.timeScale != oldTimeScale)
+        {
+            rb.velocity /= oldTimeScale;
+            rb.velocity *= pec.timeScale;
+        }
+        oldTimeScale = pec.timeScale;
 
-        
+
 
     }
-
+    float oldTimeScale = 1f;
 
 
 
@@ -351,21 +364,21 @@ public class SwordMasterMovement : MonoBehaviour
         if (jumpUpDur > 0)
         {
 
-            jumpspeed-=75f * Time.deltaTime;
+            jumpspeed-=75f * Time.deltaTime * pec.timeScale;
 
-            rb.velocity = new Vector2(( initplayerx - rb.position.x)/ 10f * jumpspeed, Mathf.Abs((initplayerx - rb.position.x) / 10f * jumpspeed));
+            rb.velocity = new Vector2(( initplayerx - rb.position.x)/ 10f * jumpspeed, Mathf.Abs((initplayerx - rb.position.x) / 10f * jumpspeed)) * pec.timeScale;
 
-            jumpUpDur -= Time.deltaTime;
+            jumpUpDur -= Time.deltaTime * pec.timeScale;
 
         }
         else if(plungeDur  > 0)
         {
 
-            rb.velocity = new Vector2(0f, -plungespeed);
+            rb.velocity = new Vector2(0f, -plungespeed) * pec.timeScale;
 
-            plungespeed += 750f * Time.deltaTime;
+            plungespeed += 750f * Time.deltaTime * pec.timeScale;
 
-            plungeDur -= Time.deltaTime;
+            plungeDur -= Time.deltaTime * pec.timeScale;
 
             Vector2 p1 = new Vector2(rb.position.x + 10, rb.position.y-5);
             Vector2 p2 = new Vector2(rb.position.x - 10, rb.position.y-5);
@@ -395,7 +408,7 @@ public class SwordMasterMovement : MonoBehaviour
                 bossprojshootcd = 0.05f;
             }
 
-            bossprojshootcd -= Time.deltaTime;  
+            bossprojshootcd -= Time.deltaTime * pec.timeScale;  
 
         }
         else
@@ -445,10 +458,10 @@ public class SwordMasterMovement : MonoBehaviour
 
         if (movetimer > 0)
         {
-            rb.velocity = new Vector2(teleportmspeed * dirX, 0f);
-            movetimer -= Time.deltaTime;
+            rb.velocity = new Vector2(teleportmspeed * dirX * pec.timeScale, 0f);
+            movetimer -= Time.deltaTime * pec.timeScale;
 
-            teleportmspeed += 450f * Time.deltaTime;    
+            teleportmspeed += 450f * Time.deltaTime * pec.timeScale;    
         }
         else
         {
@@ -456,7 +469,7 @@ public class SwordMasterMovement : MonoBehaviour
 
 
 
-            tpcd -= Time.deltaTime;
+            tpcd -= Time.deltaTime * pec.timeScale;
             if (tpcd < 0 && tpcount > 0)
             {
                 teleportmspeed = 0f;
@@ -482,7 +495,7 @@ public class SwordMasterMovement : MonoBehaviour
 
                 Instantiate(SMGhostImage, rb.position, Quaternion.identity);
 
-                rb.velocity = new Vector2(dirX * 100f, 0f);
+                rb.velocity = new Vector2(dirX * 100f * pec.timeScale, 0f);
 
 
             }
@@ -513,10 +526,10 @@ public class SwordMasterMovement : MonoBehaviour
                 Debug.Log(dirX);
                 anim.SetInteger(name: "animState", (int)AnimState.attacking1);
 
-                slidetimer -= Time.deltaTime;
+                slidetimer -= Time.deltaTime * pec.timeScale;
 
-                rb.velocity = new Vector2(teleportmspeed * dirX, 0f);
-                 teleportmspeed += 450f * Time.deltaTime;
+                rb.velocity = new Vector2(teleportmspeed * dirX * pec.timeScale, 0f);
+                 teleportmspeed += 450f * Time.deltaTime * pec.timeScale;
 
                 if (slidetimer < 0)
                 {
@@ -551,7 +564,7 @@ public class SwordMasterMovement : MonoBehaviour
 
 
         
-        waitpredswingtimer -= Time.deltaTime;
+        waitpredswingtimer -= Time.deltaTime * pec.timeScale;
         if (waitpredswingtimer < 0)
         {
 
@@ -559,12 +572,12 @@ public class SwordMasterMovement : MonoBehaviour
 
             if (ds1timer > 0)
             {
-                ds1timer -= Time.deltaTime;
+                ds1timer -= Time.deltaTime * pec.timeScale;
                 anim.SetInteger("animState", (int)AnimState.attacking1);
 
                 if (ds1timer <= 0.1f)
                 {
-                    rb.velocity = new Vector2(100f * dirX, rb.velocity.y);
+                    rb.velocity = new Vector2(100f * dirX * pec.timeScale, rb.velocity.y);
                 }
                 if (ds1timer <= 0.03f)
                 {
@@ -577,13 +590,13 @@ public class SwordMasterMovement : MonoBehaviour
 
                 if (ds2timer <= 0.2)
                 {
-                    rb.velocity = new Vector2(200f * dirX, rb.velocity.y);
+                    rb.velocity = new Vector2(200f * dirX * pec.timeScale, rb.velocity.y);
                 }
                 if (ds2timer <= 0.1f)
                 {
                     rb.velocity = new Vector2(0, rb.velocity.y);
                 }
-                ds2timer -= Time.deltaTime;
+                ds2timer -= Time.deltaTime * pec.timeScale;
                 anim.SetInteger("animState", (int)AnimState.attacking2);
             }
             else
@@ -609,11 +622,11 @@ public class SwordMasterMovement : MonoBehaviour
         {
             anim.SetInteger("animState", (int)AnimState.idle);
 
-            bjspeed -= Time.deltaTime * 50f;
+            bjspeed -= Time.deltaTime * pec.timeScale * 50f;
 
-            rb.velocity = new Vector2(-bjspeed * dirX, rb.velocity.y);
+            rb.velocity = new Vector2(-bjspeed * dirX * pec.timeScale, rb.velocity.y);
 
-            bjtimer -= Time.deltaTime;
+            bjtimer -= Time.deltaTime * pec.timeScale;
         }
 
 
@@ -630,7 +643,7 @@ public class SwordMasterMovement : MonoBehaviour
             */
 
 
-            waitpredashtimer -= Time.deltaTime;
+            waitpredashtimer -= Time.deltaTime * pec.timeScale;
             bjspeed = 30f;
 
         }
@@ -638,11 +651,11 @@ public class SwordMasterMovement : MonoBehaviour
         {
             //anim.SetInteger("animState", (int)AnimState.attacking1);
 
-            bjspeed += Time.deltaTime * 50f;
-            rb.velocity = new Vector2(bjspeed * dirX, rb.velocity.y);
+            bjspeed += Time.deltaTime * pec.timeScale * 50f;
+            rb.velocity = new Vector2(bjspeed * dirX * pec.timeScale, rb.velocity.y);
 
 
-            dashtimer -= Time.deltaTime;
+            dashtimer -= Time.deltaTime * pec.timeScale;
         }
         else
         {
@@ -726,11 +739,11 @@ public class SwordMasterMovement : MonoBehaviour
 
 
 
-                    aurafarmtime -= Time.deltaTime;
+                    aurafarmtime -= Time.deltaTime * pec.timeScale;
 
 
-                    bjspeed -= 50 * Time.deltaTime;
-                    rb.velocity = new Vector2(bjspeed * dirX, rb.velocity.y);
+                    bjspeed -= 50 * Time.deltaTime * pec.timeScale;
+                    rb.velocity = new Vector2(bjspeed * dirX * pec.timeScale, rb.velocity.y);
 
 
                 }
@@ -801,13 +814,13 @@ public class SwordMasterMovement : MonoBehaviour
         {
             anim.SetInteger("animState", (int)AnimState.attacking2);
 
-            gswordsummoncd -= Time.deltaTime;
+            gswordsummoncd -= Time.deltaTime * pec.timeScale;
           
         }
 
         if(gswordcount == 0 && waitfill >= 0)
         {
-            waitfill -= Time.deltaTime;
+            waitfill -= Time.deltaTime * pec.timeScale;
         }
 
 
@@ -845,10 +858,10 @@ public class SwordMasterMovement : MonoBehaviour
         {
             if (downdashdur > 0)
             {
-                downdashdur -= Time.deltaTime;
-                rb.velocity = new Vector2( - dirX * dashspeed, dashspeed * -1);
+                downdashdur -= Time.deltaTime * pec.timeScale;
+                rb.velocity = new Vector2( - dirX * dashspeed, dashspeed * -1) * pec.timeScale;
 
-                dashspeed += 200f * Time.deltaTime;
+                dashspeed += 200f * Time.deltaTime * pec.timeScale;
 
                 if (downdashdur < 0.1f)
                 {
@@ -912,23 +925,23 @@ public class SwordMasterMovement : MonoBehaviour
                     downDashbullSummCD = 0.05f;
                 }
 
-                downDashbullSummCD -= Time.deltaTime;   
+                downDashbullSummCD -= Time.deltaTime * pec.timeScale;   
 
 
-                rb.velocity = new Vector2(dirX * dashspeed, 0f);
+                rb.velocity = new Vector2(dirX * dashspeed * pec.timeScale, 0f);
 
 
                 if (sidedashdur < 0.3f)
                 {
                     anim.SetInteger("animState", (int)AnimState.idle);
-                    dashspeed -= 200f * Time.deltaTime;
+                    dashspeed -= 200f * Time.deltaTime * pec.timeScale;
                 }
                 else
                 {
-                    dashspeed += 350f * Time.deltaTime;
+                    dashspeed += 350f * Time.deltaTime * pec.timeScale;
                 }
 
-                sidedashdur -= Time.deltaTime;
+                sidedashdur -= Time.deltaTime * pec.timeScale;
 
             }
             else
@@ -957,7 +970,7 @@ public class SwordMasterMovement : MonoBehaviour
             lastatkended = true;
             hopbackdur = 0.4f;
         }
-        hopbackdur -= Time.deltaTime;
+        hopbackdur -= Time.deltaTime * pec.timeScale;
 
         rb.velocity = new Vector2(-(dirX * 50f + dirX * 150f * hopbackdur), rb.velocity.y);
     }
@@ -985,7 +998,7 @@ public class SwordMasterMovement : MonoBehaviour
         }
 
 
-        osumcd -= Time.deltaTime;
+        osumcd -= Time.deltaTime * pec.timeScale;
 
         if(osumcd < -1f)
         {
@@ -1022,10 +1035,10 @@ public class SwordMasterMovement : MonoBehaviour
 
         if (jumptimer > 0)
         {
-            jumptimer -= Time.deltaTime;
-            rb.velocity = new Vector2(tracerjumpspeed * dirX * -1, tracerjumpspeed);
+            jumptimer -= Time.deltaTime * pec.timeScale;
+            rb.velocity = new Vector2(tracerjumpspeed * dirX * -1, tracerjumpspeed) * pec.timeScale;
 
-            tracerjumpspeed -= 350f * Time.deltaTime;
+            tracerjumpspeed -= 350f * Time.deltaTime * pec.timeScale;
 
             if(tracerjumpspeed < 0f)
             {
@@ -1063,7 +1076,7 @@ public class SwordMasterMovement : MonoBehaviour
         {
             if (tracerWaittimer > 0f)
             {
-                tracerWaittimer -= Time.deltaTime;
+                tracerWaittimer -= Time.deltaTime * pec.timeScale;
             }
             else
             {
@@ -1082,7 +1095,6 @@ public class SwordMasterMovement : MonoBehaviour
         if(tracerProjNum  == 0)
         {
 
-            Debug.Log(tracerProjs.Count);
             for (int i = 0; i < tracerProjs.Count; i++)
             {
                 tracerProjs[i].GetComponent<tracerLineProjMovement>().begin = true;
@@ -1092,7 +1104,6 @@ public class SwordMasterMovement : MonoBehaviour
 
             tracerProjs.Clear();
 
-            Debug.Log(tracerProjs.Count);
         }
     }
 
@@ -1180,7 +1191,7 @@ public class SwordMasterMovement : MonoBehaviour
 
 
 
-        dirChangeTimer -= Time.deltaTime;
+        dirChangeTimer -= Time.deltaTime * pec.timeScale;
 
 
         if (firstFrame)
@@ -1193,7 +1204,7 @@ public class SwordMasterMovement : MonoBehaviour
 
         if (dbtimer > 0)
         {
-            sticktowallspeed -= 100f * Time.deltaTime;
+            sticktowallspeed -= 100f * Time.deltaTime * pec.timeScale;
 
 
 
@@ -1228,7 +1239,7 @@ public class SwordMasterMovement : MonoBehaviour
 
 
 
-            dbtimer -= 5 * Time.deltaTime;
+            dbtimer -= 5 * Time.deltaTime * pec.timeScale;
 
         }
         else if (downplungetimer > 0)
@@ -1249,10 +1260,10 @@ public class SwordMasterMovement : MonoBehaviour
 
             rb.velocity = directionToPlayer * sticktowallspeed;
 
-            sticktowallspeed += 300f * Time.deltaTime;
+            sticktowallspeed += 300f * Time.deltaTime * pec.timeScale;
 
 
-            downplungetimer -= Time.deltaTime;
+            downplungetimer -= Time.deltaTime * pec.timeScale;
 
             if (IsGrounded() || ((OnLWall() || OnRWall()) && downplungetimer < 1.9f))
             {

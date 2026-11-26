@@ -10,6 +10,7 @@ public class tracerLineProjMovement : MonoBehaviour
     public float waitTimer = 0.3f;
 
     public float degreeOfRotation = 35f;
+    float speedScale = 1f;
 
     Rigidbody2D rb;
 
@@ -27,13 +28,17 @@ public class tracerLineProjMovement : MonoBehaviour
     tracerProjLineControl tracerProjLine;
 
     dcoll playerhitbox;
-
+    PlayerEnergyControl pec;
 
     float timerSinceBegan = 0f;
     float tiemrToDestroyAfterDetection = 0.03f;
-    bool beginDestroyTimer = false; 
+    bool beginDestroyTimer = false;
+    float initScale = 1f;
     void Start()
     {
+        speedScale = 1f;
+        pec = FindObjectOfType<PlayerEnergyControl>();
+
         beginDestroyTimer = false;
 
         timerSinceBegan = 0f;
@@ -46,6 +51,7 @@ public class tracerLineProjMovement : MonoBehaviour
 
         spriteRenderer = GetComponent<SpriteRenderer>();
         tracerProjLine = GetComponent<tracerProjLineControl>();
+        initScale = rb.gravityScale;
 
         isWaiting = false;
 
@@ -56,6 +62,7 @@ public class tracerLineProjMovement : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        rb.gravityScale = initScale * pec.timeScale * pec.timeScale;
 
         if (!begin)
         {
@@ -66,7 +73,7 @@ public class tracerLineProjMovement : MonoBehaviour
         if (waitTimer > 0f)
         {
             isWaiting = true;
-            waitTimer -= Time.deltaTime;
+            waitTimer -= Time.deltaTime * pec.timeScale;
             coll.enabled = false;
 
             spriteRenderer.enabled = false;
@@ -93,14 +100,14 @@ public class tracerLineProjMovement : MonoBehaviour
         {
             transform.rotation = Quaternion.Euler(0, 0, degreeOfRotation * dirX);
 
-            timerSinceBegan += Time.deltaTime;
+            timerSinceBegan += Time.deltaTime * pec.timeScale;
 
             rb.freezeRotation = true;
 
-            speed += accel * Time.deltaTime;
+            speed += accel * Time.deltaTime * pec.timeScale;
             spriteRenderer.enabled = true;
             coll.enabled = true;
-            rb.velocity = new Vector2(Mathf.Cos(degreeOfRotation * Mathf.PI / 180) * dirX, Mathf.Sin(degreeOfRotation * Mathf.PI / 180)) * speed;
+            rb.velocity = new Vector2(Mathf.Cos(degreeOfRotation * Mathf.PI / 180) * dirX, Mathf.Sin(degreeOfRotation * Mathf.PI / 180)) * speed * speedScale * pec.timeScale;
 
 
             isWaiting = false;
@@ -134,10 +141,18 @@ public class tracerLineProjMovement : MonoBehaviour
                 //Destroy(this.gameObject);
             }
         }
+
+        if (pec.timeScale != oldTimeScale)
+        {
+            rb.velocity /= oldTimeScale;
+            rb.velocity *= pec.timeScale;
+        }
+        oldTimeScale = pec.timeScale;
     }
+    float oldTimeScale = 1f;    
 
     //FIX THIS, ADAPT SO THAT ALL PROJECTILES WORK EVEN WHEN THE COLLIDER IS A TRIGGER AT ALL TIMES.
-    
+
     private void OnCollisionEnter2D(Collision2D collision)
     {
         if(collision.gameObject.CompareTag("Wall"))

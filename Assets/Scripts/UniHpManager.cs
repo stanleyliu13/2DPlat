@@ -11,9 +11,18 @@ public class UniHpManager : MonoBehaviour
     public float timeSinceLastDamage = 0f;
 
     SpriteRenderer spriteRenderer;
+
+    AudioSource source;
+    [SerializeField]AudioClip damageSound;
+    PlayerEnergyControl pec;
+
+
+    bool damagesoundplayed = false;
     void Start()
     {
-
+       
+        pec = FindObjectOfType<PlayerEnergyControl>();
+        source = GetComponent<AudioSource>();
         spriteRenderer = GetComponent<SpriteRenderer>();
 
         timeSinceLastDamage = 1f;
@@ -46,26 +55,44 @@ public class UniHpManager : MonoBehaviour
             hp = 50000;
         }
 
+
     }
 
     // Update is called once per frame
     void Update()
+
+
     {
-        if(hp <= 0)
+
+        //source.pitch = pec.timeScale;
+        if (hp <= 0)
         {
             Destroy(this.gameObject);
         }
+
         timeSinceLastDamage += Time.deltaTime;
 
         if (timeSinceLastDamage > 0f && timeSinceLastDamage < 0.175f)
         {
+            if (!damagesoundplayed)
+            {
+                source.PlayOneShot(damageSound);
+                damagesoundplayed = true;
+            }
                 spriteRenderer.material.color = new Color(255f, 255f, 255f);
         }
         else
         {
+            damagesoundplayed = false;  
             spriteRenderer.material.color = new Color(1f, 1f, 1f);
         }
 
         
+
+
+
+
+
+
     }
 }

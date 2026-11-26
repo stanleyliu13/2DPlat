@@ -1272970,7 +1272970,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   anim: {fileID: 1615649564}
   rb: {fileID: 1615649563}
-  hopping: 0
   hp: 5
   cd: 0
   parrying: 0
@@ -3482166,6 +3482165,7 @@ GameObject:
   - component: {fileID: 1615649567}
   - component: {fileID: 1615649566}
   - component: {fileID: 1615649565}
+  - component: {fileID: 1615649574}
   m_Layer: 9
   m_Name: Player
   m_TagString: Player
@@ -3482350,9 +3482350,15 @@ MonoBehaviour:
   maxenergy: 0
   energy: 0
   healing: 0
+  superJumpTimer: 1
   abilityMoving: 0
   throwGrapple: {fileID: 4488024226107109423, guid: 759e6808f7a11a846a8401c7f4b02c51, type: 3}
   hollowPurple: {fileID: 0}
+  playerOrb: {fileID: 0}
+  playerOrbSummoning: 0
+  timeScale: 1
+  totalTimeSlowed: 0
+  timeScaleVal: 0.01
 --- !u!114 &1615649566
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3482582,6 +3482588,19 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &1615649574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1615649560}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f86ea0aa3b6e3024c9988f7a4ce6330b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sandevistanPrefab: {fileID: 607956529063816026, guid: e4a6aab356829694da6b3e1f9ee2d8ab, type: 3}
 --- !u!1 &1632358320
 GameObject:
   m_ObjectHideFlags: 0

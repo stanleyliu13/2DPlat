@@ -19,15 +19,17 @@ public class TrackerOrbController : MonoBehaviour
     public float speed = 5;
     public float accelrate = 10;
     private bool setinitdir = false;
+    float speedScale = 1f;
 
     public float rotateShiftMagnitude = 10f;
 
-
+    PlayerEnergyControl pec;
     float timealive = 0;
     public Vector2 initdir;   
     void Start()
     {
-        
+        pec = FindObjectOfType<PlayerEnergyControl>();
+
         coll = GetComponent<BoxCollider2D>();
         rb = GetComponent<Rigidbody2D>();
         player = FindObjectOfType<PlayerMovement>();
@@ -36,12 +38,14 @@ public class TrackerOrbController : MonoBehaviour
         accelrate = 50;
         spriteRenderer = GetComponent<SpriteRenderer>();
         timealive = 0;
+        speedScale = 1f;
 
     }
 
     // Update is called once per frame
     void Update()
     {
+
         spriteRenderer.flipY = true;
 
 
@@ -75,7 +79,7 @@ public class TrackerOrbController : MonoBehaviour
 
 
 
-        float rotationAmount = Mathf.Clamp(angleDifference, -rotateShiftMagnitude * Time.deltaTime, rotateShiftMagnitude * Time.deltaTime);
+        float rotationAmount = Mathf.Clamp(angleDifference, -rotateShiftMagnitude * Time.deltaTime * pec.timeScale, rotateShiftMagnitude * Time.deltaTime * pec.timeScale);
 
 
 
@@ -88,14 +92,14 @@ public class TrackerOrbController : MonoBehaviour
 
 
 
-        speed += accelrate*Time.deltaTime;
+        speed += accelrate*Time.deltaTime * pec.timeScale;
 
 
 
 
-        Vector2 waytomove = new Vector2(transform.up.x * speed, transform.up.y * speed);
+        Vector2 waytomove = new Vector2(transform.up.x * speed, transform.up.y * speed) * speedScale * pec.timeScale;
         rb.velocity = waytomove;
-        timealive += Time.deltaTime;
+        timealive += Time.deltaTime * pec.timeScale;
         if(timealive >= 3f)
         {
             Destroy(this.gameObject);

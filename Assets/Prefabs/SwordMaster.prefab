@@ -179,6 +179,7 @@ MonoBehaviour:
   hp: 5
   tookdamage: 0
   timeSinceLastDamage: 0
+  damageSound: {fileID: 8300000, guid: cdc15101cfa8af546af393ac9c8336ff, type: 3}
 --- !u!95 &139576226397646911
 Animator:
   serializedVersion: 5

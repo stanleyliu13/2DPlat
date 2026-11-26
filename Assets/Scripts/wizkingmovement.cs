@@ -56,11 +56,13 @@ public class wizkingmovement : MonoBehaviour
     Rigidbody2D rb;
     PlayerMovement findz;
     int dirX = 1;
+    PlayerEnergyControl pec;
 
     int lastfaceddirx = 1;
     // Start is called before the first frame update
     void Start()
     {
+        pec = FindObjectOfType<PlayerEnergyControl>();
         //hp = 10;
         coll = GetComponent<BoxCollider2D>(); 
         animator = GetComponent<Animator>();   
@@ -78,9 +80,9 @@ public class wizkingmovement : MonoBehaviour
     void Update()
 
     {
-        
+        animator.speed = pec.timeScale;
 
-        summtrackorbfoot -= Time.deltaTime;
+        summtrackorbfoot -= Time.deltaTime * pec.timeScale;
 
         if (GetComponent<UniHpManager>().tookdamage == true && damagetimer <= 0)
 
@@ -102,7 +104,7 @@ public class wizkingmovement : MonoBehaviour
 
 
         if (damagetimer > 0) {
-            damagetimer -= Time.deltaTime;
+            damagetimer -= Time.deltaTime * pec.timeScale;
             //rb.velocity = new Vector2(dirhitfrom * 30f, 40f);
             return;
         }
@@ -130,7 +132,7 @@ public class wizkingmovement : MonoBehaviour
                     dirX = -1;
 
                 }
-                rb.velocity = new Vector2(40 * dirX, rb.velocity.y);
+                rb.velocity = new Vector2(40 * dirX * pec.timeScale, rb.velocity.y);
 
 
                 UpdateAnim();
@@ -178,7 +180,7 @@ public class wizkingmovement : MonoBehaviour
 
                 }
 
-                rb.velocity = new Vector2(40 * dirX, rb.velocity.y);
+                rb.velocity = new Vector2(40 * dirX * pec.timeScale, rb.velocity.y);
 
                 if (summtrackorbfoot < 0)
                 {
@@ -249,6 +251,7 @@ public class wizkingmovement : MonoBehaviour
 
             //Debug.Log(val);
 
+
             if (val == 1)
             {
                 orbThrow();
@@ -314,8 +317,16 @@ public class wizkingmovement : MonoBehaviour
 
 
         }
+        if (pec.timeScale != oldTimeScale)
+        {
+            rb.velocity /= oldTimeScale;
+            rb.velocity *= pec.timeScale;
+        }
+        oldTimeScale = pec.timeScale;
+
 
     }
+    float oldTimeScale = 1f;
 
 
     void HaltSword()
@@ -329,10 +340,10 @@ public class wizkingmovement : MonoBehaviour
             hswordcount = 0;
 
         }
-        haltswordtimer-=Time.deltaTime;
+        haltswordtimer-=Time.deltaTime * pec.timeScale;
 
 
-        hswordcd -= Time.deltaTime;
+        hswordcd -= Time.deltaTime * pec.timeScale;
 
         if(hswordcd < 0)
         {
@@ -359,7 +370,7 @@ public class wizkingmovement : MonoBehaviour
     {
         if (timer > 0)
         {
-            timer -= Time.deltaTime;
+            timer -= Time.deltaTime * pec.timeScale;
             return;
         }
 
@@ -412,8 +423,8 @@ public class wizkingmovement : MonoBehaviour
 
 
 
-        orbshootcd -= Time.deltaTime;
-        orbcd -= Time.deltaTime;
+        orbshootcd -= Time.deltaTime * pec.timeScale;
+        orbcd -= Time.deltaTime * pec.timeScale;
     }
 
     void fastBall()
@@ -447,7 +458,7 @@ public class wizkingmovement : MonoBehaviour
             fastballshootcd = 0.75f;
         }
 
-        fastballshootcd-= Time.deltaTime;
+        fastballshootcd-= Time.deltaTime * pec.timeScale;
 
 
 
@@ -461,7 +472,7 @@ public class wizkingmovement : MonoBehaviour
     
     void warningrays()
     {
-        warningraystimer -= Time.deltaTime;
+        warningraystimer -= Time.deltaTime * pec.timeScale;
         if(warningraystimer < 0)
         {
             warningraystimer = 0.05f;
@@ -500,7 +511,7 @@ public class wizkingmovement : MonoBehaviour
             script.projspeed = 75f;
             script.accelrate = 150f;
         }
-        orbsummontimer -= Time.deltaTime;
+        orbsummontimer -= Time.deltaTime * pec.timeScale;
         if(orbsummontimer < 0)
         {
             lastatkended= true;
@@ -512,9 +523,9 @@ public class wizkingmovement : MonoBehaviour
 
     void dash()
     {
-        dashtimer -= Time.deltaTime;
-        rb.velocity = new Vector2(dashspeed * dirX, rb.velocity.y);
-        dashspeed += Time.deltaTime*100;
+        dashtimer -= Time.deltaTime * pec.timeScale;
+        rb.velocity = new Vector2(dashspeed * dirX * pec.timeScale, rb.velocity.y);
+        dashspeed += Time.deltaTime * pec.timeScale*100;
 
         if(dashtimer < 0)
         {
@@ -536,9 +547,9 @@ public class wizkingmovement : MonoBehaviour
             return;
         }
 
-        trackerbeamtimer -= Time.deltaTime;
+        trackerbeamtimer -= Time.deltaTime * pec.timeScale;
 
-        trackerbeamcd-=Time.deltaTime;
+        trackerbeamcd-=Time.deltaTime * pec.timeScale;
         
         if(trackerbeamcd < 0 && trackerbeamprojnum > 0)
         {

@@ -2208367,6 +2208367,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Monkeyman
       objectReference: {fileID: 0}
+    - target: {fileID: 2261436150275631521, guid: c98352847b4574244b296f0a4233e7c8, type: 3}
+      propertyPath: m_PlayOnAwake
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7889536140372620066, guid: c98352847b4574244b296f0a4233e7c8, type: 3}
       propertyPath: m_LocalPosition.x
       value: -9.2

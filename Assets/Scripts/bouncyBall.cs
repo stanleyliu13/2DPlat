@@ -20,35 +20,44 @@ public class bouncyBall : MonoBehaviour
 
     float bouncecd = 0.1f;
 
+    float oldTimeScale = 1f;
     Boolean firstframe = true;
+    PlayerEnergyControl pec;
 
     float addforcetimer = 0.01f;
+    float initGravScale = 1f;
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         coll = GetComponent<BoxCollider2D>();   
         trans = GetComponent<Transform>();
         findz = FindObjectOfType<PlayerMovement>();
+        initGravScale = rb.gravityScale;
+        pec = FindObjectOfType<PlayerEnergyControl>();
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        rb.gravityScale = ydir/5;
-        rb.velocity =  new Vector2(xdir * speed, rb.velocity.y) ;
+
+
+        
+        rb.gravityScale = ydir/5 * pec.timeScale * pec.timeScale;
+        rb.velocity =  new Vector2(xdir * speed * pec.timeScale, rb.velocity.y) ;
         bouncecd -= Time.deltaTime;
         flipcd -= Time.deltaTime;
 
 
         if(firstframe == true)
         {
-            rb.velocity = new Vector2(xdir * speed, ydir);
+            rb.velocity = new Vector2(xdir * speed, ydir) * pec.timeScale;
             firstframe = false;
         }
 
         if (IsGrounded())
         {
-            rb.velocity = new Vector2(rb.velocity.x, ydir);
+            rb.velocity = new Vector2(rb.velocity.x, ydir * pec.timeScale);
         }
         if (OnRWall())
         {
@@ -91,6 +100,14 @@ public class bouncyBall : MonoBehaviour
         {
             Destroy(this.gameObject);
         }
+
+
+        if (pec.timeScale != oldTimeScale)
+        {
+            rb.velocity/= oldTimeScale;
+            rb.velocity*= pec.timeScale;
+        }
+        oldTimeScale = pec.timeScale;
     }
 
     private Boolean IsGrounded()

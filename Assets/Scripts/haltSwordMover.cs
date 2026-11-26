@@ -21,23 +21,37 @@ public class haltSwordMover : MonoBehaviour
     bool initset = false;
     public float movespeed;
 
+    float speedScale = 1f;
+
     float amtdecr;
+    float initGravScale = 1f;
    
+
+    PlayerEnergyControl pec;
     void Start()
     {
         amtdecr = 1f;
 
+        speedScale = 1f;
 
         movespeed = -80f;
         player = FindObjectOfType<PlayerMovement>();
         rotatetime = 0.75f;
         rb = GetComponent<Rigidbody2D>();   
         coll = GetComponent<BoxCollider2D>();
+        pec = FindObjectOfType<PlayerEnergyControl>();
+        initGravScale= rb.gravityScale;
     }
+
+
 
     // Update is called once per frame
     void Update()
     {
+
+
+
+        rb.gravityScale = initGravScale * pec.timeScale * pec.timeScale;
         if (!initset)
         {
             float px = player.rb.position.x;
@@ -51,8 +65,8 @@ public class haltSwordMover : MonoBehaviour
             transform.up = directionToPlayer;
             initset = true;
         }
-        amtdecr += Time.deltaTime;
-        rotatetime -= Time.deltaTime;
+        amtdecr += Time.deltaTime * pec.timeScale;
+        rotatetime -= Time.deltaTime * pec.timeScale;
 
         if(rotatetime >= 0)
         {
@@ -78,7 +92,7 @@ public class haltSwordMover : MonoBehaviour
 
 
 
-            //float rotationAmount = Mathf.Clamp(angleDifference, -300f * Time.deltaTime, 300f * Time.deltaTime)/amtdecr;
+          
 
             float rotationAmount = angleDifference;
 
@@ -100,15 +114,24 @@ public class haltSwordMover : MonoBehaviour
             }
             else
             {
-                rb.velocity = new Vector2(transform.up.x * movespeed, transform.up.y * movespeed);
+                rb.velocity = new Vector2(transform.up.x * movespeed, transform.up.y * movespeed) * speedScale * pec.timeScale;
             }
 
 
-            movespeed += 175f * Time.deltaTime;
+            movespeed += 175f * Time.deltaTime * pec.timeScale;
 
         }
+        if (pec.timeScale != oldTimeScale)
+        {
+            rb.velocity /= oldTimeScale;
+            rb.velocity *= pec.timeScale;
+        }
+        oldTimeScale = pec.timeScale;
+
 
     }
+
+    float oldTimeScale = 1f;
 
     private void OnCollisionStay2D(Collision2D collision)
     {

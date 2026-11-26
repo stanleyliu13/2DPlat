@@ -40,14 +40,17 @@ public class bigManControl : MonoBehaviour
     Transform trans;
     bool lastatkended = false;
     int atknum = 0;
+    float gravScale = 1f;
+    PlayerEnergyControl pec;
     void Start()
     {
+        pec = FindAnyObjectByType<PlayerEnergyControl>();
         rb = GetComponent<Rigidbody2D>();
         coll = GetComponent<BoxCollider2D>();
         player = FindObjectOfType<PlayerMovement>();
         anim = GetComponent<Animator>();
         trans = GetComponent<Transform>();
-
+        gravScale = rb.gravityScale;
         hpManager = GetComponent<UniHpManager>();
 
         trans .localScale = new Vector3(scale, scale, 1);
@@ -61,7 +64,10 @@ public class bigManControl : MonoBehaviour
 
     void Update()
     {
+        anim.speed = pec.timeScale;
+        rb.gravityScale = gravScale * pec.timeScale * pec.timeScale;
 
+        anim.speed = pec.timeScale;
         animUpdate();
 
         mostrecdirX = dirX;
@@ -219,11 +225,11 @@ public class bigManControl : MonoBehaviour
         }
         else
         {
-            rb.velocity = new Vector2(xvelocity, yvelocity);
-            if(dirX > 0)xvelocity += 50f * Time.deltaTime;
-            if(dirY > 0)yvelocity += 50f * Time.deltaTime;
-            if(dirX < 0)xvelocity -= 50f * Time.deltaTime;
-            if (dirY < 0) yvelocity -= 50f * Time.deltaTime;
+            rb.velocity = new Vector2(xvelocity, yvelocity) * pec.timeScale;
+            if(dirX > 0)xvelocity += 50f * Time.deltaTime * pec.timeScale;
+            if(dirY > 0)yvelocity += 50f * Time.deltaTime * pec.timeScale;
+            if(dirX < 0)xvelocity -= 50f * Time.deltaTime * pec.timeScale;
+            if (dirY < 0) yvelocity -= 50f * Time.deltaTime * pec.timeScale;
 
         }
     }
@@ -235,7 +241,7 @@ public class bigManControl : MonoBehaviour
     void handRaise()  
     {
         if (hraisetimer == 5f) anim.SetInteger("state", 1);
-        hraisetimer -= Time.deltaTime;
+        hraisetimer -= Time.deltaTime * pec.timeScale;
 
        
         if (wallSummonCD < 0)
@@ -295,7 +301,7 @@ public class bigManControl : MonoBehaviour
 
             //Debug.Log(wMove.heightScale);
         }
-        wallSummonCD -= Time.deltaTime;
+        wallSummonCD -= Time.deltaTime * pec.timeScale;
 
         if (hraisetimer <= 0f)
         {
@@ -335,7 +341,7 @@ public class bigManControl : MonoBehaviour
             anim.SetInteger("state", 2);
         }
 
-        bursttimer -= Time.deltaTime;
+        bursttimer -= Time.deltaTime * pec.timeScale;
 
         if(bursttimer < 1.25f)
         {
@@ -370,12 +376,12 @@ public class bigManControl : MonoBehaviour
             initDirX = dirX;
             anim.SetInteger("state", 3);
         }
-        hammertimer -= Time.deltaTime;
+        hammertimer -= Time.deltaTime * pec.timeScale;
         
-        rb.velocity = new Vector2(hammerXspeed * initDirX, hammerYspeed);
+        rb.velocity = new Vector2(hammerXspeed * initDirX, hammerYspeed) * pec.timeScale;
 
-        hammerXspeed += 150f * Time.deltaTime;
-        hammerYspeed += -150f * Time.deltaTime;
+        hammerXspeed += 150f * Time.deltaTime * pec.timeScale;
+        hammerYspeed += -150f * Time.deltaTime * pec.timeScale;
 
 
         if(!HammerProjSummoned)
@@ -443,26 +449,26 @@ public class bigManControl : MonoBehaviour
     float fourGapCD = 1.5f;
     void gunTransform()
     {
-        angle +=  Time.deltaTime;
+        angle +=  Time.deltaTime * pec.timeScale;
         if (!gunTransformed)
         {
             anim.SetInteger("state", 4);
             gunTransformed = true;
         }
-        gunShootCD-= Time.deltaTime;    
+        gunShootCD-= Time.deltaTime * pec.timeScale;    
 
         Vector2 actualDirectionToPlayer = new Vector2((player.rb.position.x - rb.position.x), (player.rb.position.y - rb.position.y)).normalized;
 
         Vector2 directionToPlayer = new Vector2(-(player.rb.position.y - rb.position.y), (player.rb.position.x - rb.position.x)).normalized;
 
 
-        rotSpeed += 30f * Time.deltaTime;
+        rotSpeed += 30f * Time.deltaTime * pec.timeScale;
 
         rotSpeed = Mathf.Clamp(rotSpeed, 40f, 360f);    
 
-        gunTransformTimer -= Time.deltaTime;
+        gunTransformTimer -= Time.deltaTime * pec.timeScale;
 
-        transformWaitTimer -= Time.deltaTime;
+        transformWaitTimer -= Time.deltaTime * pec.timeScale;
 
         if(transformWaitTimer < 0f && gunShootCD < 0f)
         {
@@ -484,8 +490,8 @@ public class bigManControl : MonoBehaviour
 
 
         }
-        fourGapCD-= Time.deltaTime;
-        quadraCD -= Time.deltaTime;
+        fourGapCD-= Time.deltaTime * pec.timeScale;
+        quadraCD -= Time.deltaTime * pec.timeScale;
         if(quadraCD < 0f && transformWaitTimer < 0f && fourGapCD > 0)
         {
             summonTheFour();
@@ -502,7 +508,7 @@ public class bigManControl : MonoBehaviour
 
         float rotateShiftMagnitude = rotSpeed;  
 
-        float rotationAmount = Mathf.Clamp(angleDifference, -rotateShiftMagnitude * Time.deltaTime, rotateShiftMagnitude * Time.deltaTime);
+        float rotationAmount = Mathf.Clamp(angleDifference, -rotateShiftMagnitude * Time.deltaTime * pec.timeScale, rotateShiftMagnitude * Time.deltaTime * pec.timeScale);
 
 
 
@@ -528,10 +534,10 @@ public class bigManControl : MonoBehaviour
     {
         if (climbtimer > 0f)
         {
-            rb.velocity = new Vector2(0f, climbspeed);
+            rb.velocity = new Vector2(0f, climbspeed * pec.timeScale);
         }
-        climbspeed += 25f * Time.deltaTime;
-        climbtimer -= Time.deltaTime;
+        climbspeed += 25f * Time.deltaTime * pec.timeScale;
+        climbtimer -= Time.deltaTime * pec.timeScale;
 
         if (climbtimer  < 0)
         {
@@ -596,7 +602,7 @@ public class bigManControl : MonoBehaviour
 
             //Debug.Log(wMove.heightScale);
         }
-        wallSummonCD -= Time.deltaTime;
+        wallSummonCD -= Time.deltaTime * pec.timeScale;
 
         if (hpManager.timeSinceLastDamage < 0.5f && climbtimer < 0)
         {

@@ -29,6 +29,8 @@ public class dangerOrb : MonoBehaviour
 
     float bigcd = 0.5f;
 
+    float initScale = 1f;
+    PlayerEnergyControl pec;
     float trackd = 0.3f;
     // Start is called before the first frame update
     void Start()
@@ -44,17 +46,18 @@ public class dangerOrb : MonoBehaviour
         ybot = 0f;
 
 
-
+        pec = FindObjectOfType<PlayerEnergyControl>();
+        initScale = rb.gravityScale;
     }
 
     // Update is called once per frame
     void Update()
     {
-
+        rb.gravityScale = initScale * pec.timeScale * pec.timeScale;
 
         degrees %= 360;
 
-        degrees += Time.deltaTime;
+        degrees += Time.deltaTime * pec.timeScale;
 
          
         if (!start)
@@ -66,16 +69,16 @@ public class dangerOrb : MonoBehaviour
             }
             else
             {
-                rb.velocity = new Vector2((xpos - rb.position.x) * speed, (ypos - rb.position.y) * speed);
+                rb.velocity = new Vector2((xpos - rb.position.x) * speed, (ypos - rb.position.y) * speed) * pec.timeScale;
             }
-            speed += Time.deltaTime;
+            speed += Time.deltaTime * pec.timeScale;
         }
 
         if (start)
         {
             
-            timer-= Time.deltaTime;
-            cd -= Time.deltaTime;
+            timer-= Time.deltaTime * pec.timeScale;
+            cd -= Time.deltaTime * pec.timeScale;
 
 
             if (bigcd > 0.15f)
@@ -118,14 +121,14 @@ public class dangerOrb : MonoBehaviour
 
             if (bigcd > 0f)
             {
-                bigcd -= Time.deltaTime;
+                bigcd -= Time.deltaTime * pec.timeScale;
             }
             else
             {
                 bigcd = 0.5f;
             }
 
-                trackd -= Time.deltaTime;
+                trackd -= Time.deltaTime * pec.timeScale;
 
             //Debug.Log("Trackd : " + trackd);
             if (trackd < 0)

@@ -4,13 +4,13 @@ using System.Collections.Generic;
 using UnityEditor.Build;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.SocialPlatforms;
 
 public class dcoll : MonoBehaviour
 {
     // Start is called before the first frame update
     public Animator anim;
     public Rigidbody2D rb;
-    public float hopping = 0 / 80;
     private BoxCollider2D coll;
     PlayerMovement findz;
 
@@ -40,11 +40,13 @@ public class dcoll : MonoBehaviour
     public AudioClip parrySound;
 
 
+    PlayerEnergyControl pec;
+
     private void Start()
     {
 
 
-        
+        pec = FindObjectOfType<PlayerEnergyControl>();
         coll = GetComponent<BoxCollider2D>();
 
         findz = FindObjectOfType<PlayerMovement>();
@@ -79,6 +81,15 @@ public class dcoll : MonoBehaviour
 
 
         
+        if(findz.dashing)
+        {
+            parrying = false;
+            parryFlourishing = false;
+            numTimesParriedInLast = 0;
+            parrytimer = -1;
+            parryFlourishTimer = -1;
+        }
+
 
         if (parrytimer < 0)
         {
@@ -86,11 +97,6 @@ public class dcoll : MonoBehaviour
             numTimesParriedInLast = 0;
         }
 
-        if (hopping > 0)
-        {
-            rb.velocity = new Vector2(rb.velocity.x, 60f);
-            hopping -= 1 * Time.deltaTime;
-        }
 
 
         if (findz.beinghit)
@@ -98,7 +104,7 @@ public class dcoll : MonoBehaviour
             numTimesParriedInLast = 0;
         }
 
-        cd -= Time.deltaTime;
+        cd -= Time.deltaTime  ;
 
         if (hp == 0)
         {
@@ -130,8 +136,8 @@ public class dcoll : MonoBehaviour
         //Debug.Log(coll.isTrigger);
 
 
-        parrytimer -= Time.deltaTime;
-        parryFlourishTimer -= Time.deltaTime;
+        parrytimer -= Time.deltaTime  ;
+        parryFlourishTimer -= Time.deltaTime  ;
 
     }
 

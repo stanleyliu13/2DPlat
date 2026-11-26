@@ -20,7 +20,10 @@ public class b1Atkscr : MonoBehaviour
     [SerializeField] public float xdir;
     [SerializeField] public float ydir;
 
+    float speedScale = 1f;
 
+    PlayerEnergyControl pec;
+    float initGravScale = 1f;
     float timerSinceInitialization = 0f;
     public float speed;
     void Start()
@@ -29,18 +32,25 @@ public class b1Atkscr : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         bossmover = FindObjectOfType<bossmover>();
         transforme = GetComponent<Transform>();
+        pec = FindObjectOfType<PlayerEnergyControl>();
+
         timerSinceInitialization = 0f;
+        speedScale = 1f;
+        initGravScale = rb.gravityScale;
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        timerSinceInitialization += Time.deltaTime;
+        rb.gravityScale = initGravScale * pec.timeScale * pec.timeScale;
+
+        timerSinceInitialization += Time.deltaTime * pec.timeScale;
         if (deletetimer < 0)
         {
             Destroy(this.gameObject);
         }
-        deletetimer -= Time.deltaTime;
+        deletetimer -= Time.deltaTime * pec.timeScale;
 
 
         float initxdir = xdir;
@@ -78,13 +88,20 @@ public class b1Atkscr : MonoBehaviour
         }
         
 
-        rb.velocity = new Vector2(speed * xdir, speed * ydir);
-        speed += accelrate * Time.deltaTime;
+        rb.velocity = new Vector2(speed * xdir , speed * ydir) * speedScale * pec.timeScale;
+        speed += accelrate * Time.deltaTime * pec.timeScale;
         if(timerSinceInitialization > 3f)
         {
             Destroy(this.gameObject);
         }
+        if (pec.timeScale != oldTimeScale)
+        {
+            rb.velocity /= oldTimeScale;
+            rb.velocity *= pec.timeScale;
+        }
+        oldTimeScale = pec.timeScale;
     }
+    float oldTimeScale = 1f;
     private void OnCollisionEnter2D(Collision2D collision)
     {
 

@@ -3,7 +3,8 @@ guid: 9a907ef5e130097458be67f7bdd2aeb2
 MonoImporter:
   externalObjects: {}
   serializedVersion: 2
-  defaultReferences: []
+  defaultReferences:
+  - damageSound: {fileID: 8300000, guid: cdc15101cfa8af546af393ac9c8336ff, type: 3}
   executionOrder: 0
   icon: {instanceID: 0}
   userData: 

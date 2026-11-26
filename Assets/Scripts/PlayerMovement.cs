@@ -112,6 +112,7 @@ public class PlayerMovement : MonoBehaviour
     public int dirpushedhorizonhit = 0;
 
 
+    float initGravScale = 35f;
 
 
     float runspeed = 45f;
@@ -147,7 +148,7 @@ public class PlayerMovement : MonoBehaviour
 
         filter.useTriggers = false;
 
-
+        anim.speed = 1;
         dashing = false;
         dashDur = 0;
 
@@ -167,8 +168,9 @@ public class PlayerMovement : MonoBehaviour
     bool firstFrameStartDash = false;
     void Update()
     {
-        Time.timeScale = 1f;
         //Debug.Log("ParryBDUR : " + parrybdur);
+        
+        if(!pec.healing)rb.gravityScale = initGravScale    ;
 
         callAllgrndIrrel();
         isGrounded = IsGrounded();
@@ -196,7 +198,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (justdashed)
         {
-            timertobeginrun -= Time.deltaTime;
+            timertobeginrun -= Time.deltaTime ;
         }
 
         updlastloccd--;
@@ -216,13 +218,13 @@ public class PlayerMovement : MonoBehaviour
 
         if (dashing)
         {
-            rb.velocity = new Vector2(dashspeed, dashamountup * 25/18);
+            rb.velocity = new Vector2(dashspeed, dashamountup * 25/18)  ;
             if (IsGrounded())  justdashed = true;
             timerPostDashForGenericDashAttack = 0.15f;
         }
         else
         {
-            timerPostDashForGenericDashAttack -= Time.deltaTime;
+            timerPostDashForGenericDashAttack -= Time.deltaTime ;
         }
 
         if (!Input.GetKey(KeyCode.LeftShift) || mostrecdirX == 0 || attack.attackbegan)
@@ -263,7 +265,7 @@ public class PlayerMovement : MonoBehaviour
         if (attackkbdur >= 0)
         {
             rb.velocity = new Vector2(-mostrecdirX * movespeed, rb.velocity.y);
-            attackkbdur-=1*Time.deltaTime;
+            attackkbdur-=1*Time.deltaTime ;
             return;
         }
         */
@@ -288,12 +290,12 @@ public class PlayerMovement : MonoBehaviour
 
 
 
-        acd += Time.deltaTime;
-        //fcd += Time.deltaTime * 5f;
-        dashDur -= Time.deltaTime;
-        walljumpdurationleft -=  Time.deltaTime;
+        acd += Time.deltaTime ;
+        //fcd += Time.deltaTime  * 5f;
+        dashDur -= Time.deltaTime ;
+        walljumpdurationleft -=  Time.deltaTime ;
 
-        hittimer -= Time.deltaTime;
+        hittimer -= Time.deltaTime ;
 
 
         if((OnLWall() || OnRWall()) && walljumpdurationleft < 0.1f / 5f )
@@ -319,20 +321,15 @@ public class PlayerMovement : MonoBehaviour
         {
 
             //Where all the movement is somehow
-            if (atkkbdur <  0 && !pec.healing && parrybdur <= 0 && pec.abilityMoving == false && !beinghit && !(attack.attackbegan && attack.attackType == 2) && walljumpdurationleft <= 0) rb.velocity = new Vector2(dirX * runspeed * 1.5f, rb.velocity.y);
+            if (atkkbdur < 0 && !pec.healing && parrybdur <= 0 && pec.abilityMoving == false && !beinghit && !(attack.attackbegan && attack.attackType == 2) && walljumpdurationleft <= 0)
+            {
+                rb.velocity = new Vector2(dirX * runspeed * 1.5f  , rb.velocity.y) ;
+            }
 
 
         }
 
-        /*
-        if (!(dirpushedhorizonhit == 0 && !pec.healing && parrybdur <= 0 && pec.abilityMoving == false))
-        {
-            Debug.Log("Dir pushed horiz on hit :" + dirpushedhorizonhit + " PEC Healing : " + pec.healing);
-            Debug.Log("parrybdur" + parrybdur + " PEC abilmoving : " + pec.abilityMoving);
-
-        }
-        */
-
+        
 
 
 
@@ -340,11 +337,11 @@ public class PlayerMovement : MonoBehaviour
 
         if (ljumping)
         {
-            rb.velocity = new Vector2(6 * movespeed, 6 * jumpforce * 25 / 18);
+            rb.velocity = new Vector2(6 * movespeed, 6 * jumpforce * 25 / 18)  ;
         }
         if (rjumping)
         {
-            rb.velocity = new Vector2(6f*-movespeed, 6 * jumpforce * 25/18);
+            rb.velocity = new Vector2(6f*-movespeed, 6 * jumpforce * 25/18)  ;
         }
 
 
@@ -352,25 +349,29 @@ public class PlayerMovement : MonoBehaviour
         {
             if (ljumping == false && rjumping == false && dashing == false)
             {
-                rb.velocity = new Vector2(rb.velocity.x, -11);
+                rb.velocity = new Vector2(rb.velocity.x, -11  ) ;
             }
 
-            if(MoveBufferTimer < 0)pec.abilityMoving = false;
+            if (MoveBufferTimer < 0 && pec.superJumpTimer > 0)
+            {
+                Debug.Log("Im being weird again");
+                pec.abilityMoving = false;
+            }
         }
 
-        MoveBufferTimer -= Time.deltaTime;
+        MoveBufferTimer -= Time.deltaTime ;
 
 
 
         if (Input.GetButtonDown("Jump") && !pec.healing){
             if (IsGrounded())
             {
-                rb.velocity = new Vector2(rb.velocity.x, jforcemult * jumpforce * 1.5f);
+                rb.velocity = new Vector2(rb.velocity.x, jforcemult * jumpforce * 1.5f  ) ;
                 jumpdur = 5f/8;
             }else if (OnLWall())
             {
                 walljumpdurationleft = initWallJumpDuration;
-                rb.velocity = new Vector2(jumpforce * 7f, 1.3f * jumpforce * 1.5f);
+                rb.velocity = new Vector2(jumpforce * 7f, 1.3f * jumpforce * 1.5f)  ;
                 dirX = 1;
                 ljumping = true;
                 rjumping = false;
@@ -380,13 +381,13 @@ public class PlayerMovement : MonoBehaviour
                 walljumpdurationleft = initWallJumpDuration;
                 dirX = -1;
 
-                rb.velocity = new Vector2(-jumpforce * 7f , 1.3f * jumpforce * 1.5f);
+                rb.velocity = new Vector2(-jumpforce * 7f , 1.3f * jumpforce * 1.5f)  ;
                 ljumping = false;
                 rjumping = true;
 
             }else if (djavail)
             {
-                rb.velocity = new Vector2(rb.velocity.x, 7 * jumpforce * 30/18);
+                rb.velocity = new Vector2(rb.velocity.x, 7 * jumpforce * 30/18  );
 
                 djavail = false;
                
@@ -409,7 +410,7 @@ public class PlayerMovement : MonoBehaviour
 
             if (rb.velocity.y > 0)
             {
-                rb.velocity = new Vector2(rb.velocity.x, rb.velocity.y /2f);
+                rb.velocity = new Vector2(rb.velocity.x, rb.velocity.y /2f) ;
             }
 
             jumpdur = -100;
@@ -439,7 +440,7 @@ public class PlayerMovement : MonoBehaviour
                 dashing = true;
                 mostrecdirX = 1;
                 dirX = 1;
-                rb.velocity = new Vector2(mostrecdirX * dashspeed, dashamountup);
+                rb.velocity = new Vector2(mostrecdirX * dashspeed, dashamountup)  ;
                 dashDur = initDashDur;
                 
             }
@@ -448,7 +449,7 @@ public class PlayerMovement : MonoBehaviour
                 dashing = true;
                 mostrecdirX = -1;
                 dirX = -1;
-                rb.velocity = new Vector2(mostrecdirX * dashspeed, dashamountup);
+                rb.velocity = new Vector2(mostrecdirX * dashspeed, dashamountup)  ;
                 dashDur = initDashDur;
 
             }
@@ -458,7 +459,7 @@ public class PlayerMovement : MonoBehaviour
                 {
                     dashDur = initDashDur;
                     dashing = true;
-                    rb.velocity = new Vector2(mostrecdirX * dashspeed, dashamountup * 25/18);
+                    rb.velocity = new Vector2(mostrecdirX * dashspeed, dashamountup * 25/18)  ;
                     dashable = false;
 
                 }
@@ -472,14 +473,14 @@ public class PlayerMovement : MonoBehaviour
 
         if (dashing)
         {
-            rb.velocity = new Vector2(mostrecdirX * dashspeed, dashamountup * 25/18);
+            rb.velocity = new Vector2(mostrecdirX * dashspeed, dashamountup * 25/18)  ;
             jumpdur = -100 / 80;
 
         }else if(jumpdur > -100 / 80)
         {
 
-            rb.velocity = new Vector2(rb.velocity.x, jforcemult * jumpforce * 25/18);
-            jumpdur -= Time.deltaTime * 35f;
+            rb.velocity = new Vector2(rb.velocity.x, jforcemult * jumpforce * 25/18  );
+            jumpdur -= Time.deltaTime  * 35f;
 
 
         }
@@ -489,8 +490,8 @@ public class PlayerMovement : MonoBehaviour
 
         if (Input.GetKey(KeyCode.E) && !IsGrounded() && !Input.GetKey(KeyCode.Space) && !pec.healing)
         {
-            rb.velocity = new Vector2(rb.velocity.x, hopspeed);
-            hopspeed -= 200f * Time.deltaTime;
+            rb.velocity = new Vector2(rb.velocity.x, hopspeed  ) ;
+            hopspeed -= 200f * Time.deltaTime ;
         }
         else
         {
@@ -518,7 +519,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (justgrappledtimer > 0)
         {
-            justgrappledtimer -= Time.deltaTime;
+            justgrappledtimer -= Time.deltaTime ;
             justgrappled = true;
         }
         else
@@ -543,19 +544,19 @@ public class PlayerMovement : MonoBehaviour
             {
                 
                 grappling = false;
-                rb.velocity = new Vector2(0, 0);
+                rb.velocity = new Vector2(0, 0)  ;
               
             }
             else
             {
 
                 
-                rb.velocity = new Vector2( (grapplemovespeedmult*(ghook.gx - origx)), (grapplemovespeedmult*(ghook.gy - origy)) * 25/18);
+                rb.velocity = new Vector2( (grapplemovespeedmult*(ghook.gx - origx)), (grapplemovespeedmult*(ghook.gy - origy)) * 25/18)  ;
 
             }
         }
 
-        grappletimer -=Time.deltaTime;
+        grappletimer -=Time.deltaTime ;
 
 
 
@@ -612,7 +613,7 @@ public class PlayerMovement : MonoBehaviour
         {
             grappling = false;
             dcollCollider.isTrigger = true;
-            rb.velocity = new Vector2(movespeed * 2 * dirhitfrom, movespeed * 25/18);
+            rb.velocity = new Vector2(movespeed * 2 * dirhitfrom, movespeed * 25/18)  ;
             justdashed = false;
             parrybdur = -1;
             dashing = false;
@@ -632,17 +633,9 @@ public class PlayerMovement : MonoBehaviour
 
         if (hittimer <=0 && beinghit)
         {
-           // if(!dashing && ! playerlife.parrying && !playerlife.parryFlourishing)damagecoll.isTrigger = false;
 
             beinghit = false;
         }
-
-        /*
-        if(damagecoll.cd > 0)
-        {
-            dcollCollider.isTrigger = true;
-        }
-        */
 
 
 
@@ -653,16 +646,16 @@ public class PlayerMovement : MonoBehaviour
         if (atkkbdur > 0)
         {
 
-            if (dirpushedhorizonhit !=0 )rb.velocity = new Vector2( pushbackamt* dirpushedhorizonhit * 1f, rb.velocity.y);
+            if (dirpushedhorizonhit !=0 )rb.velocity = new Vector2( pushbackamt* dirpushedhorizonhit * 1f  , rb.velocity.y) ;
 
-            if (dirpushedvertonhit != 0) rb.velocity = new Vector2(rb.velocity.x, pushbackamt * dirpushedvertonhit * 25/18) ;
+            if (dirpushedvertonhit != 0) rb.velocity = new Vector2(rb.velocity.x, pushbackamt * dirpushedvertonhit * 25/18  );
 
             if(dirpushedvertonhit > 0)
             {
                 djavail = true;
             }
 
-            atkkbdur -= Time.deltaTime;
+            atkkbdur -= Time.deltaTime ;
 
         }
         else
@@ -675,9 +668,9 @@ public class PlayerMovement : MonoBehaviour
         {
             parryhopresetted = false;
 
-            parrybdur -= Time.deltaTime;
-            if(dirForParryKbVert == 0)rb.velocity = new Vector2(movespeed * 2.75f * dirParriedFrom, rb.velocity.y);
-            if (dirForParryKbVert != 0) rb.velocity = new Vector2(movespeed * 2.75f * dirParriedFrom, 6f * dirForParryKbVert * movespeed);
+            parrybdur -= Time.deltaTime ;
+            if(dirForParryKbVert == 0)rb.velocity = new Vector2(movespeed * 2.75f * dirParriedFrom  , rb.velocity.y  );
+            if (dirForParryKbVert != 0) rb.velocity = new Vector2(movespeed * 2.75f * dirParriedFrom  , 6f * dirForParryKbVert * movespeed  );
 
         }
 
@@ -696,7 +689,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (pec.healing && !beinghit && parrybdur < 0 )
         {
-            rb.velocity = new Vector2(0,rb.velocity.y);
+            rb.velocity = new Vector2(0, rb.velocity.y);
 
         }
 
@@ -712,7 +705,7 @@ public class PlayerMovement : MonoBehaviour
 
 
 
-
+        //rb.velocity *= 1/pec.timeScale;
 
     }
 

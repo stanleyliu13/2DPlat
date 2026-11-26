@@ -47,31 +47,37 @@ public class bossmover : MonoBehaviour
 
     float waitcd = 0;
     //b1Atkscr x;
+    PlayerEnergyControl pec;
+    float gravScale = 1f;
     [SerializeField] Boolean isGrounded;
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         Findz = FindObjectOfType<PlayerMovement>();
         coll = GetComponent<BoxCollider2D>();
+        pec = FindObjectOfType<PlayerEnergyControl>();
+        gravScale = rb.gravityScale;
         //x = FindObjectOfType<b1Atkscr>();
     }
 
     // Update is called once per frame
     void Update()
     {
+        rb.gravityScale = gravScale * pec.timeScale * pec.timeScale;
+
         //Debug.Log(val);
 
-       // Debug.Log(rb.velocity.x + ", " + rb.velocity.y);
+        // Debug.Log(rb.velocity.x + ", " + rb.velocity.y);
 
-        cd -= Time.deltaTime;
-        dirchangecd-=Time.deltaTime;
+        cd -= Time.deltaTime * pec.timeScale;
+        dirchangecd-=Time.deltaTime * pec.timeScale;
 
         if (isGrounded)
         {
             groundaccel = 0;
         }
 
-        firecd-=Time.deltaTime;
+        firecd-=Time.deltaTime * pec.timeScale;
         if (!start)
         {
             if (Math.Abs(Findz.rb.position.x - rb.position.x) < 90)
@@ -221,7 +227,7 @@ public class bossmover : MonoBehaviour
         rb.velocity = new Vector2(0, 0);
         
 
-        waitstar-=Time.deltaTime;
+        waitstar-=Time.deltaTime * pec.timeScale;
 
         if (shift)
         {
@@ -341,7 +347,7 @@ public class bossmover : MonoBehaviour
 
             }
 
-            rb.velocity = new Vector2(0, 20f);
+            rb.velocity = new Vector2(0, 20f) * pec.timeScale;
 
         }else if (fallen)
         {
@@ -366,12 +372,12 @@ public class bossmover : MonoBehaviour
 
                 else if (rb.position.x > Findz.rb.position.x)
                 {
-                    rb.velocity = new Vector2(-20, 0);
+                    rb.velocity = new Vector2(-20, 0) * pec.timeScale;
 
                 }
                 else if (rb.position.x < Findz.rb.position.x)
                 {
-                    rb.velocity = new Vector2(20, 0);
+                    rb.velocity = new Vector2(20, 0) * pec.timeScale;
 
                 }
 
@@ -382,8 +388,8 @@ public class bossmover : MonoBehaviour
         //These lines make the thwomp fall downwards
         if (falling)
         {
-            rb.velocity = new Vector2(0, -groundaccel);
-            groundaccel += 175f*Time.deltaTime;
+            rb.velocity = new Vector2(0, -groundaccel) * pec.timeScale;
+            groundaccel += 175f*Time.deltaTime * pec.timeScale;
             if (IsGrounded() && waitcd <= 0)
             {
                 waitcd = 0.66f;
@@ -393,7 +399,7 @@ public class bossmover : MonoBehaviour
 
         //these lines make the thwomp wait before going back up
 
-        waitcd-=Time.deltaTime;
+        waitcd-=Time.deltaTime * pec.timeScale;
         if (waitcd <= 0 && isGrounded == true)
         {
 
@@ -417,23 +423,23 @@ public class bossmover : MonoBehaviour
             return;
         }
 
-        pongtimer -= Time.deltaTime;
-        rb.velocity = new Vector2(xbdir, ybdir);
+        pongtimer -= Time.deltaTime * pec.timeScale;
+        rb.velocity = new Vector2(xbdir, ybdir) * pec.timeScale;
 
 
 
 
         if(pongtimer > initpongtimer/2 && Math.Abs(xbdir) < 50)
         {
-            xbdir += (0.75f * xbdir + 5f) * Time.deltaTime;
-            ybdir += (0.75f * ybdir + 5f) * Time.deltaTime;
+            xbdir += (0.75f * xbdir + 5f) * Time.deltaTime * pec.timeScale;
+            ybdir += (0.75f * ybdir + 5f) * Time.deltaTime * pec.timeScale;
         }
 
         if (pongtimer < initpongtimer / 2 && Math.Abs(xbdir) > 20)
         {
 
-            xbdir -= (0.75f * xbdir + 5f) * Time.deltaTime;
-            ybdir -= (0.75f * ybdir + 5f) * Time.deltaTime;
+            xbdir -= (0.75f * xbdir + 5f) * Time.deltaTime * pec.timeScale;
+            ybdir -= (0.75f * ybdir + 5f) * Time.deltaTime * pec.timeScale;
         }
 
         //FIX THIS RAPID SHIFTING
@@ -485,7 +491,7 @@ public class bossmover : MonoBehaviour
         //Debug.Log(zambonispeed);
 
 
-        zambonispeed += (100f) * Time.deltaTime;
+        zambonispeed += (100f) * Time.deltaTime * pec.timeScale;
 
 
 
@@ -501,7 +507,7 @@ public class bossmover : MonoBehaviour
 
         if (!slidestarted)
         {
-            rb.velocity = new Vector2(zdirtraveling * zambonispeed, 0f);
+            rb.velocity = new Vector2(zdirtraveling * zambonispeed * pec.timeScale, 0f);
             
         }
 
@@ -511,7 +517,7 @@ public class bossmover : MonoBehaviour
             if (!isGrounded)
             {
                 
-                rb.velocity = new Vector2(0f, -zambonispeed);
+                rb.velocity = new Vector2(0f, -zambonispeed * pec.timeScale);
             }
             else
             {
@@ -522,8 +528,8 @@ public class bossmover : MonoBehaviour
                 }
 
 
-                rb.velocity = new Vector2(zdirtraveling * zambonispeed * -1, 0f);
-                zwaittimer -= Time.deltaTime;
+                rb.velocity = new Vector2(zdirtraveling * zambonispeed * -1, 0f) * pec.timeScale;
+                zwaittimer -= Time.deltaTime * pec.timeScale;
 
                 if(zwaittimer < 0 && (OnLWall() || OnRWall()))
                 {

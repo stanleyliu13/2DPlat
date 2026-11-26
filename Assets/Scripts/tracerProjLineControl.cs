@@ -12,6 +12,7 @@ public class tracerProjLineControl : MonoBehaviour
     public float y2;
     tracerLineProjMovement movement;
     BoxCollider2D coll;
+    PlayerEnergyControl pec;
 
     // Start is called before the first frame update
     void Start()
@@ -19,6 +20,8 @@ public class tracerProjLineControl : MonoBehaviour
         lr = GetComponent<LineRenderer>();
         movement = GetComponent<tracerLineProjMovement>();
         coll = GetComponent<BoxCollider2D>();
+        pec = FindObjectOfType<PlayerEnergyControl>();
+
     }
 
     // Update is called once per frame

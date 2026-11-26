@@ -13,11 +13,15 @@ public class wallMover : MonoBehaviour
 
     public float heightScale = 1f;
     public float widthScale = 1f;
-    
+    float speedScale = 1f;
+
+    PlayerEnergyControl pec;
     public float speed;
 
     private void Start()
     {
+        speedScale = 1f;
+        pec = FindObjectOfType<PlayerEnergyControl>();
         coll = GetComponent<BoxCollider2D>();
         timerSinceAlive = 0f;
     }
@@ -26,7 +30,7 @@ public class wallMover : MonoBehaviour
     void Update()
     {
 
-            timerSinceAlive += Time.deltaTime;
+            timerSinceAlive += Time.deltaTime * pec.timeScale;
         if (vertDirMove != 0)transform.localScale = new Vector3(300 * widthScale, 60 * heightScale, 1);
             if(horizDirMove !=0)transform.localScale = new Vector3(60 * widthScale, 300 * heightScale, 1);
 
@@ -39,7 +43,7 @@ public class wallMover : MonoBehaviour
     private void FixedUpdate()
     {
         Vector2 target = new Vector2(horizDirMove, vertDirMove) * 10000;
-        transform.position = Vector2.MoveTowards(transform.position, target, Time.deltaTime * speed / 2);
+        transform.position = Vector2.MoveTowards(transform.position, target, Time.deltaTime * pec.timeScale * speed / 2) * speedScale;
     }
 
     

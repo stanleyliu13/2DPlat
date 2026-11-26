@@ -21,19 +21,29 @@ public class PlayerEnergyControl : MonoBehaviour
     Rigidbody2D rb;
 
 
-    float superJumpTimer = 1f;
+    public float superJumpTimer = 1f;
     float dirFacingAfterPressed = 0f;
     public bool abilityMoving = false;
 
-
+    
     [SerializeField] GameObject throwGrapple;
     [SerializeField] GameObject hollowPurple;
+    [SerializeField] GameObject playerOrb;
+        
+    public bool playerOrbSummoning = false;
+    float orbSummonCd = 0.25f;
 
 
+    public float timeScale = 1f;
     int numTimesDashed = 0;
     void Start()
     {
+
+        timeScale = 1f;
+
         maxenergy = 100f;
+        timeResumingTimer = 0.4f;
+        timeSlowed = false;
 
         php = FindObjectOfType<dcoll>();    
         findz = FindObjectOfType<PlayerMovement>(); 
@@ -43,13 +53,25 @@ public class PlayerEnergyControl : MonoBehaviour
         rb = findz.GetComponent<Rigidbody2D>();
         initscale = rb.gravityScale;
 
+        timeScaleVal = 0.01f;
+
     }
 
+
+    public float totalTimeSlowed = 0f;
+
+    bool timeSlowed = false;
+
+    float timeResumingTimer = 0.4f;
+    public float timeScaleVal = 0.01f;
+
     // Update is called once per frame
+
 
     float initscale = 0f;
     void Update()
     {
+        playerOrbSummoning = false;
 
         if (healing)
         {
@@ -73,14 +95,45 @@ public class PlayerEnergyControl : MonoBehaviour
         }
 
 
-        /*
-        if (Input.GetKeyDown(KeyCode.Q) && !healing && energy >= 33f)
+        
+        if (Input.GetKeyDown(KeyCode.Q) && !healing && energy >= 33f && !Input.GetKey(KeyCode.W))
         {
             Instantiate(throwGrapple, findz.transform.position, Quaternion.identity);
-
+            
             //energy -= 33f;
         }
-        */
+
+
+        if(Input.GetKey(KeyCode.Q) && Input.GetKey(KeyCode.W) && !healing && energy >= 33f)
+        {
+            energy -= 2f * Time.deltaTime;
+            abilityMoving = true;
+            playerOrbSummoning = true;
+            if(orbSummonCd <= 0f)
+            {
+                Vector2 pos = new Vector2(findz.transform.position.x + UnityEngine.Random.Range(-1f, 1f) * 20f, findz.transform.position.y + UnityEngine.Random.Range(-1f, 1f) * 20f); 
+                Instantiate(playerOrb, pos, Quaternion.identity);
+                orbSummonCd = 0.25f;
+            }
+            else
+            {
+                orbSummonCd -= Time.deltaTime;
+            }
+        }
+        else
+        {
+            playerOrbSummoning = false;
+        }
+
+
+        if(Input.GetKeyUp(KeyCode.Q) && superJumpTimer <= 0)
+        {
+            abilityMoving = false;
+            playerOrbSummoning = false;
+        }
+
+
+
 
         if (healing)
         {
@@ -114,23 +167,29 @@ public class PlayerEnergyControl : MonoBehaviour
 
             }
 
+            //abilityMoving = true;
+
             //rb.gravityScale = 0f;
 
 
 
         }
 
+        
 
 
         if ((Input.GetKeyUp(KeyCode.R) || findz.beinghit) && healing)
         {
             healing = false;
+
+            abilityMoving = false;
             firsthealdone = false;
             healrate = 54f;
             healenergamt = 27f;
         }
 
 
+        /*
 
         if (Input.GetKeyDown(KeyCode.T) && energy >= 1f)
         {
@@ -143,14 +202,51 @@ public class PlayerEnergyControl : MonoBehaviour
             purpleScript.dirX = findz.mostrecdirX;
 
         }
+        */
+
+
+        if(Input.GetKeyDown(KeyCode.T) && !timeSlowed)
+        {
+            totalTimeSlowed = 0f;
+
+            timeSlowed = true;
+        }else
+
+        if (Input.GetKeyDown(KeyCode.T) && timeSlowed)
+        {
+            timeResumingTimer = 0f;
+            timeSlowed = false;
+            rb.velocity = new Vector2(rb.velocity.x, rb.velocity.y);
+        }
+
+
+        
+        if(timeSlowed)
+        {
+            float t = totalTimeSlowed / 0.4f;
+            float currentValue = Mathf.Lerp(1, timeScaleVal, t);
+
+            timeScale = currentValue;   
+            totalTimeSlowed += Time.deltaTime;
+
+        }
+        else if(timeScale <1f)
+        {
+            timeResumingTimer += Time.deltaTime;
+            float t = timeResumingTimer / 0.4f;
+            float currentValue = Mathf.Lerp(timeScaleVal,1, t);
+
+            timeScale = currentValue;
+        }
 
 
         if (Input.GetKeyDown(KeyCode.G) && energy > 20f)
         {
 
+
             energy -= 20f;
             findz.MoveBufferTimer = 0.1f;
-
+            numTimesDashed = 1;
 
             if (superJumpTimer > 0f)
             {
@@ -161,21 +257,35 @@ public class PlayerEnergyControl : MonoBehaviour
                 dirFacingAfterPressed = findz.mostrecdirX;
             }
 
-            abilityMoving = true;
             superJumpTimer = 1f;
+
+            abilityMoving = true;
         }
 
-        if (superJumpTimer <= 0f)
-        {
-            abilityMoving = false;
-            numTimesDashed = 0;
-        }
-        else
+
+        if(abilityMoving == true)
         {
 
-            //Debug.Log("Speed this time  :  " + dirFacingAfterPressed * numTimesDashed * 50f * superJumpTimer * superJumpTimer + (float)(500f * superJumpTimer * superJumpTimer * superJumpTimer * superJumpTimer) * dirFacingAfterPressed);
-            rb.velocity = new Vector2(dirFacingAfterPressed * numTimesDashed * 50f * superJumpTimer * superJumpTimer + (float)(500f * superJumpTimer * superJumpTimer) * dirFacingAfterPressed, 0.1f * 250f * superJumpTimer);
+            if (superJumpTimer <= 0f && numTimesDashed > 0 )
+            {
+                abilityMoving = false;
+                numTimesDashed = 0;
+            }
+            else
+            {
+                rb.velocity = new Vector2(dirFacingAfterPressed * numTimesDashed * 50f * superJumpTimer * superJumpTimer + (float)(500f * superJumpTimer * superJumpTimer) * dirFacingAfterPressed, 0.1f * 250f * superJumpTimer);
+            }
+
+
+            if(playerOrbSummoning)
+            {
+                rb.velocity = new Vector2(- 60f,30f);
+
+            }
+
+
         }
+
 
         superJumpTimer -= Time.deltaTime;
 
@@ -185,6 +295,7 @@ public class PlayerEnergyControl : MonoBehaviour
             numTimesDashed = 0;
             superJumpTimer = 0f;
         }
+
 
     }
 }

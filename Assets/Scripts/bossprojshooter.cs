@@ -10,7 +10,9 @@ public class bossprojshooter : MonoBehaviour
     // Start is called before the first frame update
 
     [SerializeField] GameObject bossproj;
-    
+
+
+    PlayerEnergyControl pec;
     public float timer = 0.5f;
     float radtodeg = 360 / (2 * (float)PI);
     bool changeddifacing = false;
@@ -25,12 +27,13 @@ public class bossprojshooter : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         transforme = GetComponent<Transform>(); 
+        pec = FindObjectOfType<PlayerEnergyControl>();
     }
 
     // Update is called once per frame
     void Update()
     {
-        timer -= Time.deltaTime;
+        timer -= pec.timeScale * Time.deltaTime;
         if(timer < 0)
         {
 

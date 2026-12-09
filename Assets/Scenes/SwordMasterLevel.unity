@@ -3401004,6 +3401004,8 @@ MonoBehaviour:
   maxenergy: 0
   energy: 0
   healing: 0
+  timeSlowEnter: {fileID: 8300000, guid: 5e5f3eb01e4d02c43ac2bd7b4f6ac540, type: 3}
+  timeSlowExit: {fileID: 8300000, guid: 9da3e46308756694e89d4eaf3259794a, type: 3}
   superJumpTimer: 1
   abilityMoving: 0
   throwGrapple: {fileID: 4488024226107109423, guid: 759e6808f7a11a846a8401c7f4b02c51, type: 3}
@@ -3402267,7 +3402269,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   anim: {fileID: 1171174392}
   rb: {fileID: 1171174391}
-  hopping: 0
   hp: 5
   cd: 0
   parrying: 0

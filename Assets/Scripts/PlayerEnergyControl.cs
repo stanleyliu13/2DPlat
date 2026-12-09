@@ -18,9 +18,13 @@ public class PlayerEnergyControl : MonoBehaviour
     PlayerMovement findz;
     dcoll php;
 
+    [SerializeField] AudioClip timeSlowEnter;
+    [SerializeField] AudioClip timeSlowExit;
+
+
     Rigidbody2D rb;
 
-
+    AudioSource source;
     public float superJumpTimer = 1f;
     float dirFacingAfterPressed = 0f;
     public bool abilityMoving = false;
@@ -38,7 +42,7 @@ public class PlayerEnergyControl : MonoBehaviour
     int numTimesDashed = 0;
     void Start()
     {
-
+        source = GetComponent<AudioSource>();
         timeScale = 1f;
 
         maxenergy = 100f;
@@ -205,24 +209,37 @@ public class PlayerEnergyControl : MonoBehaviour
         */
 
 
-        if(Input.GetKeyDown(KeyCode.T) && !timeSlowed)
+        if(Input.GetKeyDown(KeyCode.T) && !timeSlowed && energy > 0)
         {
             totalTimeSlowed = 0f;
-
+            source.PlayOneShot(timeSlowEnter);
             timeSlowed = true;
         }else
 
         if (Input.GetKeyDown(KeyCode.T) && timeSlowed)
         {
+            source.PlayOneShot(timeSlowExit);
             timeResumingTimer = 0f;
             timeSlowed = false;
-            rb.velocity = new Vector2(rb.velocity.x, rb.velocity.y);
+            //rb.velocity = new Vector2(rb.velocity.x, rb.velocity.y);
         }
+
+
 
 
         
         if(timeSlowed)
         {
+            energy -= 20f * Time.deltaTime;
+
+            if(energy <= 0f)
+            {
+                energy = 0f;
+                timeSlowed = false;
+                source.PlayOneShot(timeSlowExit);
+                timeResumingTimer = 0f;
+            }
+
             float t = totalTimeSlowed / 0.4f;
             float currentValue = Mathf.Lerp(1, timeScaleVal, t);
 
@@ -233,7 +250,7 @@ public class PlayerEnergyControl : MonoBehaviour
         else if(timeScale <1f)
         {
             timeResumingTimer += Time.deltaTime;
-            float t = timeResumingTimer / 0.4f;
+            float t = timeResumingTimer / 0.5f;
             float currentValue = Mathf.Lerp(timeScaleVal,1, t);
 
             timeScale = currentValue;

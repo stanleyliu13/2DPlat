@@ -28,11 +28,11 @@ public class UniHpManager : MonoBehaviour
         timeSinceLastDamage = 1f;
         if(GetComponent<bossmover>() != null)
         {
-            hp = 30;
+            hp = 70;
         }
         if (GetComponent<wizkingmovement>() != null)
         {
-            hp = 30;
+            hp = 50;
         }
         if (GetComponent<monkeyman>() != null)
         {
@@ -41,13 +41,13 @@ public class UniHpManager : MonoBehaviour
 
         if(GetComponent<SwordMasterMovement>()!= null)
         {
-            hp = 30;
+            hp = 50;
         }
 
 
         if (GetComponent<bigManControl>() != null)
         {
-            hp = 30;
+            hp = 50;
         }
 
         if(gameObject.name == "Circle")

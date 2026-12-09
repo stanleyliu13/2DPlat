@@ -58,7 +58,7 @@ public class attack : MonoBehaviour
         //Debug.Log(transform.rotation.z);
 
 
-        if (Findz.acd >= 0.125f && Input.GetMouseButtonDown(0) && !attackbegan)
+        if (Findz.acd >= 0.2f && Input.GetMouseButtonDown(0) && !attackbegan)
         {
             attackbegan = true;
             attackCollider.enabled = true;
@@ -215,7 +215,7 @@ public class attack : MonoBehaviour
             Findz.dirpushedhorizonhit = 0;
             anim.SetInteger("attackNum", 0);
             attackCollider.enabled = false;
-
+            enemiesHit.Clear();
             Findz.dirpushedvertonhit = 0;
         }
 
@@ -225,24 +225,31 @@ public class attack : MonoBehaviour
     }
 
 
+    List<GameObject> enemiesHit = new List<GameObject>();
+
     private void OnTriggerEnter2D(Collider2D collision) 
     {
+
+        if(enemiesHit.Contains(collision.gameObject)) return;
+
+        enemiesHit.Add(collision.gameObject);
+
         if (collision.gameObject.CompareTag("Monster") || collision.gameObject.CompareTag("EnemyAttackNoEnergy"))
         {
-            if(collision.gameObject.CompareTag("Monster"))pec.energy += 7f;
+            if(collision.gameObject.CompareTag("Monster") && pec.timeScale >= 1)pec.energy += 5f;
             CameInContact = true;
 
             UniHpManager hpManager = null;
             if (collision.gameObject.CompareTag("Monster")) {
                 hpManager = collision.gameObject.GetComponent<UniHpManager>();
 
-                if (hpManager.timeSinceLastDamage > 0.2f)
-                {
+                //if (hpManager.timeSinceLastDamage > 0.2f)
+                //{
                     collision.gameObject.GetComponent<UniHpManager>().hp--;
                     collision.gameObject.GetComponent<UniHpManager>().tookdamage = true;
                     collision.gameObject.GetComponent<UniHpManager>().timeSinceLastDamage = 0f;
                     //source.PlayOneShot(source.clip);
-                }
+                //}
             }
             Findz.atkkbdur = 0.2f;
 

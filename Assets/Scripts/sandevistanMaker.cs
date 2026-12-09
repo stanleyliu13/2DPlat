@@ -51,8 +51,11 @@ public class sandevistanMaker : MonoBehaviour
             sandy.GetComponent<SpriteRenderer>().sortingOrder = sprite.sortingOrder - 1;
 
             hue = Mathf.Repeat(hue + 7f* Time.deltaTime, 1f);
+
+            Color c = Color.HSVToRGB(hue, 1f, 1f);
+
             // ...
-            sandy.GetComponent<SpriteRenderer>().color = Color.HSVToRGB(hue, 1f, 1f);
+            sandy.GetComponent<SpriteRenderer>().color = c;
 
             cd = 0.03f;
         }

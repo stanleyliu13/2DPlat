@@ -378,7 +378,7 @@ Transform:
   m_GameObject: {fileID: 153099118}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2.8, y: -2.2, z: 0}
+  m_LocalPosition: {x: -2, y: -2.2, z: 0}
   m_LocalScale: {x: 1, y: 0.975, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1272685,6 +1272685,71 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &503212782
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1486845659896283674, guid: c11c4a75e2f6fea45b441d294943a9aa, type: 3}
+      propertyPath: m_Name
+      value: GrapplePoint (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411354613302556065, guid: c11c4a75e2f6fea45b441d294943a9aa, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 3.2096753
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411354613302556065, guid: c11c4a75e2f6fea45b441d294943a9aa, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 3.035727
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411354613302556065, guid: c11c4a75e2f6fea45b441d294943a9aa, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -11.0222
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411354613302556065, guid: c11c4a75e2f6fea45b441d294943a9aa, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 48.5082
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411354613302556065, guid: c11c4a75e2f6fea45b441d294943a9aa, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -3.0258613
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411354613302556065, guid: c11c4a75e2f6fea45b441d294943a9aa, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411354613302556065, guid: c11c4a75e2f6fea45b441d294943a9aa, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411354613302556065, guid: c11c4a75e2f6fea45b441d294943a9aa, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411354613302556065, guid: c11c4a75e2f6fea45b441d294943a9aa, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411354613302556065, guid: c11c4a75e2f6fea45b441d294943a9aa, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411354613302556065, guid: c11c4a75e2f6fea45b441d294943a9aa, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6411354613302556065, guid: c11c4a75e2f6fea45b441d294943a9aa, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c11c4a75e2f6fea45b441d294943a9aa, type: 3}
 --- !u!1 &555766401
 GameObject:
   m_ObjectHideFlags: 0
@@ -3481637,6 +3481702,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5123856413171899376, guid: 8d131d2fcc465854e86c1a2c7c0f9e29, type: 3}
+      propertyPath: m_Materials.Array.data[0]
+      value: 
+      objectReference: {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3482350,6 +3482419,8 @@ MonoBehaviour:
   maxenergy: 0
   energy: 0
   healing: 0
+  timeSlowEnter: {fileID: 8300000, guid: 5e5f3eb01e4d02c43ac2bd7b4f6ac540, type: 3}
+  timeSlowExit: {fileID: 8300000, guid: 9da3e46308756694e89d4eaf3259794a, type: 3}
   superJumpTimer: 1
   abilityMoving: 0
   throwGrapple: {fileID: 4488024226107109423, guid: 759e6808f7a11a846a8401c7f4b02c51, type: 3}
@@ -3483472,3 +3483543,4 @@ SceneRoots:
   - {fileID: 1681815860}
   - {fileID: 90978875}
   - {fileID: 1154122481}
+  - {fileID: 503212782}

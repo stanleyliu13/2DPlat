@@ -281,7 +281,7 @@ public class bigManControl : MonoBehaviour
 
             if (vertDirOfWall != 0)
             {
-                pos = new Vector2(UnityEngine.Random.Range(-1, 1) * 25f + player.transform.position.x, 75f * -vertDirOfWall + player.transform.position.y);
+                pos = new Vector2(Mathf.Sign(UnityEngine.Random.Range(-1, 1)) * 25f + player.transform.position.x, 150f * -vertDirOfWall + player.transform.position.y);
             }
 
 
@@ -473,7 +473,6 @@ public class bigManControl : MonoBehaviour
         if(transformWaitTimer < 0f && gunShootCD < 0f)
         {
             float projDegree = UnityEngine.Random.Range(transform.eulerAngles.z - 5f, transform.eulerAngles.z + 5f);
-            Debug.Log("Rotation : " + transform.eulerAngles.z);
             GameObject proj = Instantiate(lineTracerProj, rb.position + Vector2.up*(float)Math.Sin(projDegree * Mathf.Deg2Rad +  Mathf.Deg2Rad * 13f) * 20f + Vector2.right*(float)Math.Cos(projDegree * Mathf.Deg2Rad +  Mathf.Deg2Rad * 13f) * 20f, Quaternion.identity);
             proj.GetComponent<tracerLineProjMovement>().degreeOfRotation = projDegree;
 
@@ -529,12 +528,23 @@ public class bigManControl : MonoBehaviour
         }
     }
     float climbtimer = 1f;
+
+    float climbDirY = 0f;
+    float climbDirX = 0f;
     float climbspeed = 70f;
     void theClimb()
     {
+
+        if(climbDirY == 0f && climbDirX == 0f)
+        {
+            float z = UnityEngine.Random.Range(-1f, 1.1f);
+            climbDirY =(float) Mathf.Round(z);
+            z = UnityEngine.Random.Range(-1f, 1.1f);
+            climbDirX = (float)Mathf.Round(z);
+        }
         if (climbtimer > 0f)
         {
-            rb.velocity = new Vector2(0f, climbspeed * pec.timeScale);
+            rb.velocity = new Vector2(climbDirX * climbspeed, climbDirY * climbspeed) * pec.timeScale;
         }
         climbspeed += 25f * Time.deltaTime * pec.timeScale;
         climbtimer -= Time.deltaTime * pec.timeScale;
@@ -609,6 +619,8 @@ public class bigManControl : MonoBehaviour
             climbtimer = 1f;
             lastatkended = true;
             climbspeed = 70f;
+            climbDirX = 0f;
+            climbDirY = 0f;
         }
 
     }

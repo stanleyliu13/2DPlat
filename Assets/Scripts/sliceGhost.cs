@@ -94,7 +94,7 @@ public class sliceGhost : MonoBehaviour
         if(collision.gameObject.CompareTag("Player") && began)
         {
 
-            collision.gameObject.GetComponentInChildren<dcoll>().manualTakeDamage(transform.position.x,1);
+            collision.gameObject.GetComponentInChildren<dcoll>().manualTakeDamage(transform.position.x,1, true);
         }
     }
 

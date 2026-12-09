@@ -708,7 +708,7 @@ public class SwordMasterMovement : MonoBehaviour
                     {
 
                         Debug.Log(pz.collider.name);
-                        damagecoll.manualTakeDamage(rb.position.x, 2);
+                        damagecoll.manualTakeDamage(rb.position.x, 2, true);
                     }
 
                     rb.position = new Vector2(rb.position.x + (dashdist * dirX), rb.position.y);
@@ -727,7 +727,7 @@ public class SwordMasterMovement : MonoBehaviour
 
                     if (pz.collider != null)
                     {
-                        damagecoll.manualTakeDamage(rb.position.x, 2);
+                        damagecoll.manualTakeDamage(rb.position.x, 2, true);
                     }
                 }
             }

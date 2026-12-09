@@ -65,11 +65,11 @@ public class dcoll : MonoBehaviour
         Debug.Log("Flourishing : " + parryFlourishing);
 
         */
-        if (Input.GetKeyDown(KeyCode.Mouse1))
+        if (Input.GetKeyDown(KeyCode.Mouse1) && !parrying)
         {
             parrying = true;
             parryFlourishing = false;
-            parrytimer = 0.4f;
+            parrytimer = 0.13f;
 
             for (int i = 0; i < numTimesParriedInLast; i++) {
                 parrytimer *= 1f/3f;
@@ -91,7 +91,9 @@ public class dcoll : MonoBehaviour
         }
 
 
-        if (parrytimer < 0)
+
+
+        if (parrytimer < -0.1f)
         {
             parrying = false;
             numTimesParriedInLast = 0;
@@ -141,13 +143,14 @@ public class dcoll : MonoBehaviour
 
     }
 
-    public void manualTakeDamage(float xposDamage, int dmgNum)
+    public void manualTakeDamage(float xposDamage, int dmgNum, bool parryAble)
     {
-        if (parrying)
+        if (parrying && parryAble)
         {
             parrying = false;
             parryFlourishing = true;
             parryFlourishTimer = initparryflourishtimer;
+            pec.energy += 5f;
             
             source.PlayOneShot(parrySound);
 
@@ -165,7 +168,8 @@ public class dcoll : MonoBehaviour
             return;
         }
 
-        if (parryFlourishing)
+        /*
+        if (parryFlourishing && parryAble)
         {
             if (parryFlourishCD >= 0)
             {
@@ -190,15 +194,22 @@ public class dcoll : MonoBehaviour
                 parrying = false;
                 parryFlourishing = true;
                 parryFlourishTimer = initparryflourishtimer;
+                pec.energy += 5f;
 
                 coll.isTrigger = true;
             }
             return;
         }
+        */
 
 
 
-        if (cd <= 0 && findz.dashing == false && !parryFlourishing)
+        if(parryAble && parryFlourishing || (parryAble && parrying))
+        {
+            return;
+        }
+
+        if (cd <= 0 && findz.dashing == false)
         {
             source.PlayOneShot(clip);
 
@@ -255,12 +266,17 @@ public class dcoll : MonoBehaviour
                 parrying = false;
                 parryFlourishing = true;
                 parryFlourishTimer = initparryflourishtimer;
+                pec.energy += 5f;
 
                 coll.isTrigger = true;
 
                 return;
             }
+
+
             //Debug.Log("Detected ");
+
+            /*
             if (parryFlourishing)
             {
                 if(parryFlourishCD >= 0)
@@ -291,13 +307,13 @@ public class dcoll : MonoBehaviour
                 }
                 return;
             }
+            */
 
 
 
 
 
-
-            if (cd <= 0)
+            if (cd <= 0 && findz.dashing == false && !parryFlourishing && !parrying)
             {
                 source.PlayOneShot(clip);
 

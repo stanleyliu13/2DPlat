@@ -130,7 +130,7 @@ public class grapplehook : MonoBehaviour
                             gx = arrlist[0].transform.position.x + directionToPoint.x * extradist;
                             gy = arrlist[0].transform.position.y + directionToPoint.y * extradist;
 
-                            
+
 
                             arrlist[0].GetComponent<throwableGrapple>().beingGrappledTo = true;
 
@@ -388,7 +388,7 @@ public class grapplehook : MonoBehaviour
 
                         RaycastHit2D z = Physics2D.Raycast(x.gameObject.GetComponent<Rigidbody2D>().position, dirfaced, grapplelength, LayerMask.GetMask(layerNames));
 
-                        if (z.collider != null)
+                        if (z.collider != null )
                         {
 
                             if (z.collider.CompareTag("Monster") || z.collider.CompareTag("EnemyAttackNoEnergy"))
@@ -404,7 +404,6 @@ public class grapplehook : MonoBehaviour
                             x.grappling = true;
                             x.dashable = true;
                             x.grappletimer = grappledur;
-
                             Debug.Log("case3");
                         }
                     }

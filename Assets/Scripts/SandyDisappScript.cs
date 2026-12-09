@@ -32,6 +32,7 @@ public class SandyDisappScript : MonoBehaviour
             {
 
                 
+
                 totalTimeLeft =(pec.totalTimeSlowed - timeDur) / Mathf.Sqrt(pec.totalTimeSlowed) / 10f;
 
                 firstFrame = false;
@@ -50,7 +51,16 @@ public class SandyDisappScript : MonoBehaviour
             firstFrame = true;
         }
 
-        
+        /*
+        float aVal = sprite.color.a;
+        Color currSpriteCol = sprite.color;
+
+        sprite.color = new Color(currSpriteCol.r,currSpriteCol.g,currSpriteCol.b, aVal - Time.deltaTime/2);
+
+        */
+
+
+                
     }
 
     float power(float baseNum, float exponent)

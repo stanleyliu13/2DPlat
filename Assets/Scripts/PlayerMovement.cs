@@ -22,9 +22,9 @@ public class PlayerMovement : MonoBehaviour
 
     public float gScale;
     bool djavail = true;
-    float djtimer = -1;
 
 
+    bool dJumping = false;
     public Boolean fastRunning = false;
     float pushbackamt;
 
@@ -66,7 +66,7 @@ public class PlayerMovement : MonoBehaviour
 
     public BoxCollider2D coll;
 
-     public float movespeed = 60f;
+     public float movespeed = 75f;
      public float jumpforce = 100f;
 
 
@@ -115,7 +115,7 @@ public class PlayerMovement : MonoBehaviour
     float initGravScale = 35f;
 
 
-    float runspeed = 45f;
+    float runspeed = 60f;
 
     public float justgrappledtimer = 0.23f;
 
@@ -124,6 +124,7 @@ public class PlayerMovement : MonoBehaviour
 
     public float timerPostDashForGenericDashAttack = 0.15f;
 
+    float djtimer = 0.3f;
     public Boolean parryhopresetted = false;
     void Start()
     {
@@ -308,6 +309,8 @@ public class PlayerMovement : MonoBehaviour
 
 
         //movespeed = 30f;
+
+
         if (!dashing) dirX = Input.GetAxisRaw("Horizontal");
 
         dirY = Input.GetAxisRaw("Vertical");
@@ -321,11 +324,11 @@ public class PlayerMovement : MonoBehaviour
         {
 
             //Where all the movement is somehow
+
             if (atkkbdur < 0 && !pec.healing && parrybdur <= 0 && pec.abilityMoving == false && !beinghit && !(attack.attackbegan && attack.attackType == 2) && walljumpdurationleft <= 0)
             {
                 rb.velocity = new Vector2(dirX * runspeed * 1.5f  , rb.velocity.y) ;
             }
-
 
         }
 
@@ -387,9 +390,10 @@ public class PlayerMovement : MonoBehaviour
 
             }else if (djavail)
             {
-                rb.velocity = new Vector2(rb.velocity.x, 7 * jumpforce * 30/18  );
-
+                rb.velocity = new Vector2(rb.velocity.x, 7 * jumpforce * 1.5f  );
+                dJumping = true;
                 djavail = false;
+                djtimer = 0.3f;
                
                 jumpdur = -100 / 80;
 
@@ -401,9 +405,12 @@ public class PlayerMovement : MonoBehaviour
 
 
 
+        if(!Input.GetButton("Jump") && djtimer < 0)
+        {
+            dJumping = false;
+        }
 
-        
-        if (Input.GetButtonUp("Jump"))
+        if (Input.GetButtonUp("Jump") && !dJumping)
         {
 
 
@@ -416,7 +423,14 @@ public class PlayerMovement : MonoBehaviour
             jumpdur = -100;
         }
 
+        djtimer -= Time.deltaTime;
 
+
+        if (djtimer < 0 && dJumping)
+        {
+            rb.velocity = new Vector2(rb.velocity.x, rb.velocity.y / 2f);
+            dJumping = false;
+        }
 
         if (walljumpdurationleft < 0)
         {
@@ -1101,7 +1115,7 @@ public class PlayerMovement : MonoBehaviour
 
                 objectLeftCasted = null;
                 objectRightCasted = null;
-                damagecoll.manualTakeDamage(0, 1);
+                damagecoll.manualTakeDamage(0, 1, false);
 
             }
 
@@ -1130,7 +1144,7 @@ public class PlayerMovement : MonoBehaviour
                 Destroy(objectDownCasted);
                 objectDownCasted = null;
                 objectUpCasted = null;
-                damagecoll.manualTakeDamage(0, 1);
+                damagecoll.manualTakeDamage(0, 1, false);
             }
 
         }

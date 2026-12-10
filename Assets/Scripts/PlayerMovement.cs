@@ -31,7 +31,7 @@ public class PlayerMovement : MonoBehaviour
     public float atkkbdur = 0f;
 
     public float parrybdur = 0f;
-
+    int dirXAtStartofAccel = 0;
     public int dirParriedFrom = 0;
 
     //public int attackDir = 0;
@@ -93,7 +93,7 @@ public class PlayerMovement : MonoBehaviour
     BoxCollider2D dcollCollider;
 
 
-    float timertobeginrun = 0.1f;
+    float timertobeginrun = 0.5f;
 
     // Start is called before the first frame update
     [SerializeField] GameObject TPP;
@@ -165,19 +165,31 @@ public class PlayerMovement : MonoBehaviour
 
     String prev = "";
 
+    float FastRunSpeed = 80f;
 
+    public float currAccelRunSpeed = 0f;
+
+
+    public float initAccelRunspeed = 80f;
     bool firstFrameStartDash = false;
     void Update()
     {
+
+        if(!fastRunning)currAccelRunSpeed = initAccelRunspeed;
         //Debug.Log("ParryBDUR : " + parrybdur);
+
+        if (!pec.healing)rb.gravityScale = initGravScale    ;
+
+
         
-        if(!pec.healing)rb.gravityScale = initGravScale    ;
+        Debug.Log("OnLWall : " + OnLWall() + " OnRWall : " + OnRWall() + " IsGrounded : " + IsGrounded());
 
         callAllgrndIrrel();
         isGrounded = IsGrounded();
         if ((OnLWall() || OnRWall() ) && !IsGrounded())
         {
             justdashed = false;
+            fastRunning = false;
         }
 
         /*
@@ -193,7 +205,7 @@ public class PlayerMovement : MonoBehaviour
         
         if(!justdashed)
         {
-            runspeed = 45f;
+            runspeed = 60f;
         }
 
 
@@ -201,6 +213,8 @@ public class PlayerMovement : MonoBehaviour
         {
             timertobeginrun -= Time.deltaTime ;
         }
+
+
 
         updlastloccd--;
         IsGrounded();
@@ -230,19 +244,45 @@ public class PlayerMovement : MonoBehaviour
 
         if (!Input.GetKey(KeyCode.LeftShift) || mostrecdirX == 0 || attack.attackbegan)
         {
-            //Debug.Log("hello");
+            Debug.Log("hello");
             justdashed = false;
-            timertobeginrun = 0.1f;
+            timertobeginrun = 0.5f;
         }
+
+        
+        Debug.Log("TimertoBeginRun : " + timertobeginrun);
+        Debug.Log("Justdashed : " + justdashed);
+        Debug.Log("Fastrunning : " + fastRunning);
+        Debug.Log("DirXAtStartofAccel : " + dirXAtStartofAccel);
 
         if (justdashed == true && timertobeginrun < 0)
         {
+            if(dirXAtStartofAccel == 0)
+            {
+                dirXAtStartofAccel = (int)mostrecdirX;
+            }
+
             fastRunning = true;
-            runspeed = 80f;
         }
-        else
+
+
+        if(Math.Abs(rb.velocity.x) < runspeed * 1.5f && fastRunning )
         {
             fastRunning = false;
+            currAccelRunSpeed = initAccelRunspeed;
+            dirXAtStartofAccel = 0;
+            justdashed = false;
+        }
+
+        
+
+        Debug.Log("curraccelrunspeed : " + currAccelRunSpeed);
+        if (fastRunning)
+        {
+            FastRunSpeed = currAccelRunSpeed;
+            if (dirX == dirXAtStartofAccel && isGrounded) currAccelRunSpeed += 45f* Time.deltaTime;// *currAccelRunSpeed*Time.deltaTime;
+            if(dirX == 0 && isGrounded) currAccelRunSpeed -= currAccelRunSpeed/2*Time.deltaTime;
+            if(dirX == -dirXAtStartofAccel && isGrounded) currAccelRunSpeed -= currAccelRunSpeed/1.25f*Time.deltaTime;
         }
 
 
@@ -325,14 +365,25 @@ public class PlayerMovement : MonoBehaviour
 
             //Where all the movement is somehow
 
-            if (atkkbdur < 0 && !pec.healing && parrybdur <= 0 && pec.abilityMoving == false && !beinghit && !(attack.attackbegan && attack.attackType == 2) && walljumpdurationleft <= 0)
+            if (atkkbdur < 0 && !pec.healing && parrybdur <= 0 && pec.abilityMoving == false && !beinghit && !(attack.attackbegan && attack.attackType == 2 && !fastRunning) && walljumpdurationleft <= 0 && !fastRunning)
             {
                 rb.velocity = new Vector2(dirX * runspeed * 1.5f  , rb.velocity.y) ;
             }
 
+            if (atkkbdur < 0 && !pec.healing && parrybdur <= 0 && pec.abilityMoving == false && !beinghit && !(attack.attackbegan && attack.attackType == 2 && !fastRunning) && walljumpdurationleft <= 0 && fastRunning)
+            {
+
+                rb.velocity = new Vector2(dirXAtStartofAccel * FastRunSpeed * 1.5f, rb.velocity.y);
+            }
+
         }
 
-        
+        if(atkkbdur > 0)
+        {
+            fastRunning = false;
+        }
+
+
 
 
 
@@ -357,7 +408,6 @@ public class PlayerMovement : MonoBehaviour
 
             if (MoveBufferTimer < 0 && pec.superJumpTimer > 0)
             {
-                Debug.Log("Im being weird again");
                 pec.abilityMoving = false;
             }
         }
@@ -437,6 +487,10 @@ public class PlayerMovement : MonoBehaviour
             rjumping = false;
             ljumping = false;
         }
+        if(damagecoll.parryFlourishing)
+        {
+            fastRunning = false;
+        }
 
 
 
@@ -487,6 +541,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (dashing)
         {
+            fastRunning = false;
             rb.velocity = new Vector2(mostrecdirX * dashspeed, dashamountup * 25/18)  ;
             jumpdur = -100 / 80;
 

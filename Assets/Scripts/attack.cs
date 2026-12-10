@@ -24,6 +24,9 @@ public class attack : MonoBehaviour
 
     public int attackType;
 
+
+
+    
     Animator anim;
     PlayerEnergyControl pec;
     // Start is called before the first frame update

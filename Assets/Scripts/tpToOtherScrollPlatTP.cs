@@ -7,17 +7,29 @@ public class tpToOtherScrollPlatTP : MonoBehaviour
 {
     // Start is called before the first frame update
 
-    [SerializeField] GameObject otherScrollRegionTP;
+    GameObject otherScrollRegionTP;
     PlayerMovement playerMovement;
     void Start()
     {
         playerMovement = FindObjectOfType<PlayerMovement>();
+
+        int myDex = transform.GetSiblingIndex();
+
+        if (myDex == 0)
+        {
+            otherScrollRegionTP = transform.parent.GetChild(1).gameObject;
+        }
+        else
+        {
+            otherScrollRegionTP = transform.parent.GetChild(0).gameObject;
+        }
+
     }
 
     // Update is called once per frame
     void Update()
     {
-        
+           
     }
     private void OnTriggerStay2D(Collider2D collision)
     {
@@ -45,7 +57,7 @@ public class tpToOtherScrollPlatTP : MonoBehaviour
             Debug.Log($"rootObjects: {rootObjects.Count}, valRShift: {valRShift}");
             foreach (GameObject rootObj in rootObjects)
             {
-                Debug.Log(rootObj.name);
+                //Debug.Log(rootObj.name);
                 if (rootObj.CompareTag("Monster") || rootObj.CompareTag("Projectile"))
                 {
                     Debug.Log($"Shifting {rootObj.name} by {valRShift}");

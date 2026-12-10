@@ -39,7 +39,7 @@ public class sandevistanMaker : MonoBehaviour
 
         if (cd < 0f &&  pec.timeScale != 1)
         {
-            GameObject sandy = Instantiate(sandevistanPrefab, pec.GetComponent<Rigidbody2D>().position +findz.rb.velocity.x * Vector2.right/100f, Quaternion.identity);
+            GameObject sandy = Instantiate(sandevistanPrefab, pec.GetComponent<Rigidbody2D>().position, Quaternion.identity);
 
             sandy.GetComponent<SpriteRenderer>().sprite = sprite.sprite;
             sandy.GetComponent<Transform>().localScale = transform.localScale;

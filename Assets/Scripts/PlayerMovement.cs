@@ -188,6 +188,8 @@ public class PlayerMovement : MonoBehaviour
         isGrounded = IsGrounded();
         if ((OnLWall() || OnRWall() ) && !IsGrounded())
         {
+
+            Debug.Log("It broke the wall detection");
             justdashed = false;
             fastRunning = false;
         }
@@ -247,7 +249,8 @@ public class PlayerMovement : MonoBehaviour
             timerPostDashForGenericDashAttack -= Time.deltaTime ;
         }
 
-        if (!Input.GetKey(KeyCode.LeftShift) || mostrecdirX == 0 || attack.attackbegan)
+
+        if (Input.GetKeyUp(KeyCode.LeftShift) || attack.attackbegan)
         {
             Debug.Log("hello");
             justdashed = false;
@@ -258,8 +261,6 @@ public class PlayerMovement : MonoBehaviour
         Debug.Log("TimertoBeginRun : " + timertobeginrun);
         Debug.Log("Justdashed : " + justdashed);
         Debug.Log("Fastrunning : " + fastRunning);
-        Debug.Log("DirXAtStartofAccel : " + dirXAtStartofAccel);
-
         Debug.Log("Vel : " + rb.velocity.x);
         if (justdashed == true && timertobeginrun < 0)
         {
@@ -282,9 +283,9 @@ public class PlayerMovement : MonoBehaviour
             if (dirX == dirXAtStartofAccel && isGrounded) currAccelRunSpeed += 45f* Time.deltaTime;// *currAccelRunSpeed*Time.deltaTime;
             if(dirX == 0 && isGrounded) currAccelRunSpeed -= currAccelRunSpeed/2*Time.deltaTime;
             if(dirX == -dirXAtStartofAccel && isGrounded) currAccelRunSpeed -= currAccelRunSpeed/1.25f*Time.deltaTime;
-
             if ((Math.Abs(rb.velocity.x) < runspeed * 1.5f && dirX != dirXAtStartofAccel) || (Math.Abs(rb.velocity.x) < runspeed /5f))
             {
+                Debug.Log("It ended here");
                 fastRunning = false;
                 currAccelRunSpeed = initAccelRunspeed;
                 dirXAtStartofAccel = 0;

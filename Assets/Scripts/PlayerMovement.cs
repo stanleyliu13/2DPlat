@@ -274,7 +274,6 @@ public class PlayerMovement : MonoBehaviour
 
 
 
-
         
 
         if (fastRunning)
@@ -285,7 +284,6 @@ public class PlayerMovement : MonoBehaviour
             if(dirX == -dirXAtStartofAccel && isGrounded) currAccelRunSpeed -= currAccelRunSpeed/1.25f*Time.deltaTime;
             if ((Math.Abs(rb.velocity.x) < runspeed * 1.5f && dirX != dirXAtStartofAccel) || (Math.Abs(rb.velocity.x) < runspeed /5f))
             {
-                Debug.Log("It ended here");
                 fastRunning = false;
                 currAccelRunSpeed = initAccelRunspeed;
                 dirXAtStartofAccel = 0;

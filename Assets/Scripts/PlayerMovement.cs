@@ -40,7 +40,7 @@ public class PlayerMovement : MonoBehaviour
 
 
     public float dirY;
-    bool justdashed = false;
+    public bool justdashed = false;
 
     public float grappletimer = 0.3f;
     float updlastloccd = 180;
@@ -291,6 +291,11 @@ public class PlayerMovement : MonoBehaviour
                 dirXAtStartofAccel = 0;
                 justdashed = false;
             }
+        }
+
+        if (!fastRunning)
+        {
+            currAccelRunSpeed = initAccelRunspeed; dirXAtStartofAccel = 0;
         }
 
 

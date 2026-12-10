@@ -77,6 +77,7 @@ public class attack : MonoBehaviour
 
                 Findz.grappling = false;
                 Findz.grappletimer = 0;
+                Findz.fastRunning = false;
 
                 transform.localPosition = new Vector2( 3 * dashInitialDir,2);
             }

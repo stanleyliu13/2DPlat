@@ -170,7 +170,7 @@ public class PlayerMovement : MonoBehaviour
     public float currAccelRunSpeed = 0f;
 
 
-    public float initAccelRunspeed = 80f;
+    public float initAccelRunspeed = 90f;
     bool firstFrameStartDash = false;
     void Update()
     {
@@ -211,6 +211,11 @@ public class PlayerMovement : MonoBehaviour
 
         if (justdashed)
         {
+            runspeed = 90f;
+        }
+
+        if (justdashed)
+        {
             timertobeginrun -= Time.deltaTime ;
         }
 
@@ -246,7 +251,7 @@ public class PlayerMovement : MonoBehaviour
         {
             Debug.Log("hello");
             justdashed = false;
-            timertobeginrun = 0.5f;
+            timertobeginrun = 0.7f;
         }
 
         
@@ -255,6 +260,7 @@ public class PlayerMovement : MonoBehaviour
         Debug.Log("Fastrunning : " + fastRunning);
         Debug.Log("DirXAtStartofAccel : " + dirXAtStartofAccel);
 
+        Debug.Log("Vel : " + rb.velocity.x);
         if (justdashed == true && timertobeginrun < 0)
         {
             if(dirXAtStartofAccel == 0)
@@ -266,23 +272,24 @@ public class PlayerMovement : MonoBehaviour
         }
 
 
-        if(Math.Abs(rb.velocity.x) < runspeed * 1.5f && fastRunning )
-        {
-            fastRunning = false;
-            currAccelRunSpeed = initAccelRunspeed;
-            dirXAtStartofAccel = 0;
-            justdashed = false;
-        }
+
 
         
 
-        Debug.Log("curraccelrunspeed : " + currAccelRunSpeed);
         if (fastRunning)
         {
             FastRunSpeed = currAccelRunSpeed;
             if (dirX == dirXAtStartofAccel && isGrounded) currAccelRunSpeed += 45f* Time.deltaTime;// *currAccelRunSpeed*Time.deltaTime;
             if(dirX == 0 && isGrounded) currAccelRunSpeed -= currAccelRunSpeed/2*Time.deltaTime;
             if(dirX == -dirXAtStartofAccel && isGrounded) currAccelRunSpeed -= currAccelRunSpeed/1.25f*Time.deltaTime;
+
+            if ((Math.Abs(rb.velocity.x) < runspeed * 1.5f && dirX != dirXAtStartofAccel) || (Math.Abs(rb.velocity.x) < runspeed /5f))
+            {
+                fastRunning = false;
+                currAccelRunSpeed = initAccelRunspeed;
+                dirXAtStartofAccel = 0;
+                justdashed = false;
+            }
         }
 
 

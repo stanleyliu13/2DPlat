@@ -250,7 +250,7 @@ public class attack : MonoBehaviour
 
                 //if (hpManager.timeSinceLastDamage > 0.2f)
                 //{
-                    collision.gameObject.GetComponent<UniHpManager>().hp--;
+                    collision.gameObject.GetComponent<UniHpManager>().hp-=1 * Findz.rb.velocity.x/90f;
                     collision.gameObject.GetComponent<UniHpManager>().tookdamage = true;
                     collision.gameObject.GetComponent<UniHpManager>().timeSinceLastDamage = 0f;
                     //source.PlayOneShot(source.clip);

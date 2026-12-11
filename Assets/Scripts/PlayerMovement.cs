@@ -180,9 +180,10 @@ public class PlayerMovement : MonoBehaviour
 
         if (!pec.healing)rb.gravityScale = initGravScale    ;
 
+        Debug.Log("Dashing : " + dashing);
+        Debug.Log("JustDashed : " +justdashed);
 
-        
-        Debug.Log("OnLWall : " + OnLWall() + " OnRWall : " + OnRWall() + " IsGrounded : " + IsGrounded());
+        //Debug.Log("OnLWall : " + OnLWall() + " OnRWall : " + OnRWall() + " IsGrounded : " + IsGrounded());
 
         callAllgrndIrrel();
         isGrounded = IsGrounded();
@@ -250,18 +251,18 @@ public class PlayerMovement : MonoBehaviour
         }
 
 
-        if (Input.GetKeyUp(KeyCode.LeftShift) || attack.attackbegan)
+        if (!Input.GetKey(KeyCode.LeftShift) || attack.attackbegan)
         {
             Debug.Log("hello");
             justdashed = false;
             timertobeginrun = 0.7f;
         }
-
+        /*
         
         Debug.Log("TimertoBeginRun : " + timertobeginrun);
         Debug.Log("Justdashed : " + justdashed);
         Debug.Log("Fastrunning : " + fastRunning);
-        Debug.Log("Vel : " + rb.velocity.x);
+        */
         if (justdashed == true && timertobeginrun < 0)
         {
             if(dirXAtStartofAccel == 0)
@@ -273,14 +274,15 @@ public class PlayerMovement : MonoBehaviour
         }
 
 
-
+        //anim.speed = Mathf.Clamp(currAccelRunSpeed / initAccelRunspeed, 1, 999);
         
 
         if (fastRunning)
         {
             FastRunSpeed = currAccelRunSpeed;
-            if (dirX == dirXAtStartofAccel && isGrounded) currAccelRunSpeed += 45f* Time.deltaTime;// *currAccelRunSpeed*Time.deltaTime;
-            if(dirX == 0 && isGrounded) currAccelRunSpeed -= currAccelRunSpeed/2*Time.deltaTime;
+            if (dirX == dirXAtStartofAccel && isGrounded && Input.GetKey(KeyCode.LeftShift)) currAccelRunSpeed += 45f* Time.deltaTime;// *currAccelRunSpeed*Time.deltaTime;
+            if (dirX == dirXAtStartofAccel && isGrounded && !Input.GetKey(KeyCode.LeftShift)) currAccelRunSpeed -= 30f * Time.deltaTime;
+            if (dirX == 0 && isGrounded) currAccelRunSpeed -= currAccelRunSpeed/2*Time.deltaTime;
             if(dirX == -dirXAtStartofAccel && isGrounded) currAccelRunSpeed -= currAccelRunSpeed/1.25f*Time.deltaTime;
             if ((Math.Abs(rb.velocity.x) < runspeed * 1.5f && dirX != dirXAtStartofAccel) || (Math.Abs(rb.velocity.x) < runspeed /5f))
             {

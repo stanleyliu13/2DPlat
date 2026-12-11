@@ -6,7 +6,7 @@ using UnityEngine;
 public class UniHpManager : MonoBehaviour
 {
     // Start is called before the first frame update
-    public int hp = 5;
+    public double hp = 5;
     public Boolean tookdamage = false;
     public float timeSinceLastDamage = 0f;
 

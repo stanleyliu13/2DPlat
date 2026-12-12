@@ -7,6 +7,7 @@ using UnityEngine;
 
 public class attack : MonoBehaviour
 {
+    float xVelTest = 0;
     [SerializeField] private GameObject player;
     private PlayerMovement Findz;
 
@@ -52,6 +53,9 @@ public class attack : MonoBehaviour
 
     float dashAttackSpeed = 250f;
 
+    [SerializeField] AudioClip NotToji;
+
+    float initVelPreAttack2 = 0f;
     void Update()
     {
 
@@ -60,6 +64,11 @@ public class attack : MonoBehaviour
 
         //Debug.Log(transform.rotation.z);
 
+
+        if (!attackbegan)
+        {
+            initVelPreAttack2 = Findz.rb.velocity.x;
+        }
 
         if (Findz.acd >= 0.2f && Input.GetMouseButtonDown(0) && !attackbegan)
         {
@@ -70,7 +79,9 @@ public class attack : MonoBehaviour
             dashAttackSpeed = 250f;
 
 
-            if((Findz.fastRunning == true || Findz.justgrappled || Findz.timerPostDashForGenericDashAttack > 0) && !Input.GetKey(KeyCode.S) && !Input.GetKey(KeyCode.W)) {
+            //added in a ! to the boolean statement
+
+            if(((Findz.justdashed == true) || Findz.justgrappled || Findz.timerPostDashForGenericDashAttack > 0) && !Input.GetKey(KeyCode.S) && !Input.GetKey(KeyCode.W)) {
                 Findz.timerPostDashForGenericDashAttack = 0;
                 attackType = 2;
                 dashInitialDir = Findz.mostrecdirX;
@@ -175,7 +186,12 @@ public class attack : MonoBehaviour
 
 
             Findz.dashing = false;
-            Findz.rb.velocity = new Vector2(dashInitialDir * dashAttackSpeed, Findz.rb.velocity.y);
+            Findz.rb.velocity = new Vector2(dashInitialDir * dashAttackSpeed + initVelPreAttack2, Findz.rb.velocity.y);
+
+
+            xVelTest = Findz.rb.velocity.x;
+
+
 
             dashAttackSpeed+= 850f * Time.deltaTime;
 
@@ -250,7 +266,13 @@ public class attack : MonoBehaviour
 
                 //if (hpManager.timeSinceLastDamage > 0.2f)
                 //{
-                    collision.gameObject.GetComponent<UniHpManager>().hp-=1 * Findz.rb.velocity.x/90f;
+
+                if (Mathf.Abs(Findz.rb.velocity.x - xVelTest) < 3)
+                {
+                    Debug.Log("Its working");
+                }
+                collision.gameObject.GetComponent<UniHpManager>().hp-=Mathf.Clamp(1 * Math.Abs(Findz.rb.velocity.x + initVelPreAttack2 * 3)/90f,1,999);
+
                     collision.gameObject.GetComponent<UniHpManager>().tookdamage = true;
                     collision.gameObject.GetComponent<UniHpManager>().timeSinceLastDamage = 0f;
                     //source.PlayOneShot(source.clip);

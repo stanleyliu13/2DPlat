@@ -38,6 +38,7 @@ public class PlayerMovement : MonoBehaviour
 
     float initDashDur = 0.375f * 7/12f;
 
+    AudioSource source;
 
     public float dirY;
     public bool justdashed = false;
@@ -87,6 +88,7 @@ public class PlayerMovement : MonoBehaviour
     private float dashspeed;
     public float acd = 0;
     [SerializeField] public float dashDur = 0f;
+
     grapplehook ghook;
     PlayerEnergyControl pec;
 
@@ -141,7 +143,7 @@ public class PlayerMovement : MonoBehaviour
 
         sprite.flipY = false;
 
-
+        source = GetComponent<AudioSource>();
         dcollCollider = damagecoll.GetComponent<BoxCollider2D>();
         sprite.flipX = false;
 
@@ -169,19 +171,30 @@ public class PlayerMovement : MonoBehaviour
 
     public float currAccelRunSpeed = 0f;
 
+    float timeSpentFastRunning = 0f;
 
     public float initAccelRunspeed = 90f;
+
+    int dexOfFastRunSoundToPlay = 0;
     bool firstFrameStartDash = false;
     void Update()
     {
+        if (!fastRunning)
+        {
+            timeSpentFastRunning = 0f;
+        }
+        else
+        {
+            timeSpentFastRunning += Time.deltaTime;
+        }
 
-        if(!fastRunning)currAccelRunSpeed = initAccelRunspeed;
+        if (!fastRunning) currAccelRunSpeed = initAccelRunspeed;
         //Debug.Log("ParryBDUR : " + parrybdur);
 
         if (!pec.healing)rb.gravityScale = initGravScale    ;
 
-        Debug.Log("Dashing : " + dashing);
-        Debug.Log("JustDashed : " +justdashed);
+        //Debug.Log("Dashing : " + dashing);
+        //Debug.Log("JustDashed : " +justdashed);
 
         //Debug.Log("OnLWall : " + OnLWall() + " OnRWall : " + OnRWall() + " IsGrounded : " + IsGrounded());
 
@@ -239,6 +252,10 @@ public class PlayerMovement : MonoBehaviour
             }
         }
 
+        if(timeSpentFastRunning > 2f)
+        {
+        }
+
         if (dashing)
         {
             rb.velocity = new Vector2(dashspeed, dashamountup * 25/18)  ;
@@ -253,8 +270,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (!Input.GetKey(KeyCode.LeftShift) || attack.attackbegan)
         {
-            Debug.Log("hello");
-            justdashed = false;
+            justdashed = false; 
             timertobeginrun = 0.7f;
         }
         /*
@@ -274,7 +290,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
 
-        //anim.speed = Mathf.Clamp(currAccelRunSpeed / initAccelRunspeed, 1, 999);
+        anim.speed = Mathf.Clamp(currAccelRunSpeed / initAccelRunspeed, 1, 999);
         
 
         if (fastRunning)

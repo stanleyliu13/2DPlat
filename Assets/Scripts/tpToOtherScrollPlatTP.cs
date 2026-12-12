@@ -54,13 +54,12 @@ public class tpToOtherScrollPlatTP : MonoBehaviour
         {
             float valRShift = otherScrollRegionTP.transform.position.x + xShift * 50f - playerMovement.transform.position.x;
 
-            Debug.Log($"rootObjects: {rootObjects.Count}, valRShift: {valRShift}");
             foreach (GameObject rootObj in rootObjects)
             {
                 //Debug.Log(rootObj.name);
-                if (rootObj.CompareTag("Monster") || rootObj.CompareTag("Projectile"))
+                if (rootObj.CompareTag("Monster") || rootObj.CompareTag("Projectile") || rootObj.CompareTag("SandevistanGhost"))
                 {
-                    Debug.Log($"Shifting {rootObj.name} by {valRShift}");
+                    //Debug.Log($"Shifting {rootObj.name} by {valRShift}");
                     rootObj.transform.position = new Vector2(rootObj.transform.position.x + valRShift, rootObj.transform.position.y);
                 }
             }

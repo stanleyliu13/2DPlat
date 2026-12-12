@@ -1272289,7 +1272289,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 44.4, y: -4.9, z: 0}
-  m_LocalScale: {x: 55, y: 1, z: 1}
+  m_LocalScale: {x: 555, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1487068987}
@@ -3401245,13 +3401245,21 @@ PrefabInstance:
       propertyPath: m_Name
       value: Brick
       objectReference: {fileID: 0}
+    - target: {fileID: 8274678747397269546, guid: 1051bb58886c42c4a954ad09d3794e28, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8274678747397269546, guid: 1051bb58886c42c4a954ad09d3794e28, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8919504928445126507, guid: 1051bb58886c42c4a954ad09d3794e28, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -29.701593
+      value: -14.7
       objectReference: {fileID: 0}
     - target: {fileID: 8919504928445126507, guid: 1051bb58886c42c4a954ad09d3794e28, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -12.122784
+      value: -3.5
       objectReference: {fileID: 0}
     - target: {fileID: 8919504928445126507, guid: 1051bb58886c42c4a954ad09d3794e28, type: 3}
       propertyPath: m_LocalPosition.z
@@ -3402725,6 +3402733,7 @@ MonoBehaviour:
   swordSwing: {fileID: 8300000, guid: 2340d8295f9de9f4c9d5a07d54cbc959, type: 3}
   CameInContact: 0
   attackType: 0
+  NotToji: {fileID: 0}
 --- !u!212 &2062722855
 SpriteRenderer:
   m_ObjectHideFlags: 0

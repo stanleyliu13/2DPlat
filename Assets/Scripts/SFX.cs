@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class SFX : MonoBehaviour
@@ -7,19 +5,27 @@ public class SFX : MonoBehaviour
     // Start is called before the first frame update
     public AudioSource source;
      public AudioClip clip;
+    PlayerMovement findz;
+    [SerializeField] AudioClip projection;
     void Start()
     {
         source = GetComponent<AudioSource>();
-        
+        findz = FindObjectOfType<PlayerMovement>();
+        source.PlayOneShot(projection);
+
     }
+
+    float vol = 0f;
 
     // Update is called once per frame
     void Update()
     {
-        
-        if(Input.GetKeyDown(KeyCode.G) && !source.isPlaying){
+
+        source.loop = true;
+
+        if (Input.GetKeyDown(KeyCode.G) && !source.isPlaying){
             //source.PlayOneShot(clip);
         }
-        
+
     }
 }

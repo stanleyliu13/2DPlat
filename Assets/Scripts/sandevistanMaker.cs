@@ -12,7 +12,7 @@ public class sandevistanMaker : MonoBehaviour
     Gradient loopGradient;
 
     PlayerMovement findz;
-    float cd = 0.1f;
+    float cd = 0.03f;
     void Start()
     {
         findz = FindObjectOfType<PlayerMovement>();

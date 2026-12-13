@@ -8,7 +8,9 @@ using Unity.VisualScripting;
 using UnityEditor.Experimental.GraphView;
 using UnityEditor.Presets;
 using UnityEngine;
+using UnityEngine.UIElements;
 using static UnityEditor.PlayerSettings;
+using static UnityEngine.UI.Image;
 
 
 //Queries Hitting triggers is off.
@@ -126,6 +128,8 @@ public class PlayerMovement : MonoBehaviour
 
     public float timerPostDashForGenericDashAttack = 0.15f;
 
+
+
     float djtimer = 0.3f;
     public Boolean parryhopresetted = false;
     void Start()
@@ -165,6 +169,8 @@ public class PlayerMovement : MonoBehaviour
 
     // Update is called once per frame
 
+
+    String[] damageLayerNames = { "Enemy", "Projectile", "EnemySword" };
     String prev = "";
 
     float FastRunSpeed = 80f;
@@ -175,10 +181,14 @@ public class PlayerMovement : MonoBehaviour
 
     public float initAccelRunspeed = 90f;
 
+    public float lastXPos;
+    public float lastYPos;
+
     int dexOfFastRunSoundToPlay = 0;
     bool firstFrameStartDash = false;
     void Update()
     {
+
         if (!fastRunning)
         {
             timeSpentFastRunning = 0f;
@@ -187,6 +197,26 @@ public class PlayerMovement : MonoBehaviour
         {
             timeSpentFastRunning += Time.deltaTime;
         }
+
+        if (fastRunning)
+        {
+            Vector2 lastPos = new Vector2(lastXPos, lastYPos);
+            Vector2 diff = rb.position - lastPos;
+            if (Physics2D.BoxCast(lastPos, coll.bounds.size, 0, diff.normalized, diff.magnitude, LayerMask.GetMask(damageLayerNames)))
+            {
+                RaycastHit2D hit = Physics2D.BoxCast(lastPos, coll.bounds.size, 0, diff.normalized, diff.magnitude, LayerMask.GetMask(damageLayerNames));
+                damagecoll.manualTakeDamage(1, 1, true);
+
+                Debug.Log("Name :" + hit.collider.name);
+                Debug.Log("XposProj :" + hit.point.x);
+                Debug.Log("YposProj :" + hit.point.y);
+
+                Debug.Log("Lastposx :" + lastPos.x);
+                Debug.Log("lastposy :" + lastYPos);
+
+            }
+        }
+
 
         if (!fastRunning) currAccelRunSpeed = initAccelRunspeed;
         //Debug.Log("ParryBDUR : " + parrybdur);
@@ -290,16 +320,20 @@ public class PlayerMovement : MonoBehaviour
         }
 
 
-        anim.speed = Mathf.Clamp(currAccelRunSpeed / initAccelRunspeed, 1, 999);
-        
+        //anim.speed = Mathf.Clamp(currAccelRunSpeed / initAccelRunspeed, 1, 999);
+
+
+        Debug.Log(currAccelRunSpeed);
 
         if (fastRunning)
         {
             FastRunSpeed = currAccelRunSpeed;
-            if (dirX == dirXAtStartofAccel && isGrounded && Input.GetKey(KeyCode.LeftShift)) currAccelRunSpeed += 45f* Time.deltaTime;// *currAccelRunSpeed*Time.deltaTime;
+            if (dirX == dirXAtStartofAccel && isGrounded && Input.GetKey(KeyCode.LeftShift)) currAccelRunSpeed += 0.6f* Time.deltaTime * currAccelRunSpeed;// *currAccelRunSpeed*Time.deltaTime;
             if (dirX == dirXAtStartofAccel && isGrounded && !Input.GetKey(KeyCode.LeftShift)) currAccelRunSpeed -= 30f * Time.deltaTime;
             if (dirX == 0 && isGrounded) currAccelRunSpeed -= currAccelRunSpeed/2*Time.deltaTime;
             if(dirX == -dirXAtStartofAccel && isGrounded) currAccelRunSpeed -= currAccelRunSpeed/1.25f*Time.deltaTime;
+
+            currAccelRunSpeed = Mathf.Clamp(currAccelRunSpeed, 0f, 1000f);
             if ((Math.Abs(rb.velocity.x) < runspeed * 1.5f && dirX != dirXAtStartofAccel) || (Math.Abs(rb.velocity.x) < runspeed /5f))
             {
                 fastRunning = false;
@@ -804,6 +838,9 @@ public class PlayerMovement : MonoBehaviour
 
 
         //rb.velocity *= 1/pec.timeScale;
+
+        lastXPos = rb.position.x;
+        lastYPos    = rb.position.y;
 
     }
 

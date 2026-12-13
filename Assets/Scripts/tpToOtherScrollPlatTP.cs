@@ -66,6 +66,7 @@ public class tpToOtherScrollPlatTP : MonoBehaviour
 
 
             collision.gameObject.transform.position = pos = new Vector2(otherScrollRegionTP.transform.position.x + xShift * 50f,collision.transform.position.y );
+            playerMovement.lastXPos+=valRShift;
         }
 
     }

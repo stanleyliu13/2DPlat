@@ -65,9 +65,14 @@ public class attack : MonoBehaviour
         //Debug.Log(transform.rotation.z);
 
 
-        if (!attackbegan && Findz.fastRunning)
+        if (!attackbegan && Findz.fastRunning )
         {
             initVelPreAttack2 = Findz.rb.velocity.x;
+        }
+
+        if(!Findz.fastRunning && !attackbegan)
+        {
+            initVelPreAttack2 = 0f;
         }
 
         if (Findz.acd >= 0.2f && Input.GetMouseButtonDown(0) && !attackbegan)
@@ -276,7 +281,7 @@ public class attack : MonoBehaviour
 
 
 
-                collision.gameObject.GetComponent<UniHpManager>().hp-=Mathf.Clamp(1 * Math.Abs(Findz.rb.velocity.x + initVelPreAttack2)/90f,1,999);
+                collision.gameObject.GetComponent<UniHpManager>().hp-=Mathf.Clamp(1+ Math.Abs(initVelPreAttack2)/30f,1,999);
 
                     collision.gameObject.GetComponent<UniHpManager>().tookdamage = true;
                     collision.gameObject.GetComponent<UniHpManager>().timeSinceLastDamage = 0f;

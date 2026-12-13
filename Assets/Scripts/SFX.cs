@@ -11,8 +11,8 @@ public class SFX : MonoBehaviour
     {
         source = GetComponent<AudioSource>();
         findz = FindObjectOfType<PlayerMovement>();
-        source.PlayOneShot(projection);
-
+        //source.PlayOneShot(projection);
+        source.loop = false;
     }
 
     float vol = 0f;
@@ -21,7 +21,7 @@ public class SFX : MonoBehaviour
     void Update()
     {
 
-        source.loop = true;
+        //source.loop = true;
 
         if (Input.GetKeyDown(KeyCode.G) && !source.isPlaying){
             //source.PlayOneShot(clip);

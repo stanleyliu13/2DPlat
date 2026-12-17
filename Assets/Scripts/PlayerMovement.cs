@@ -221,8 +221,13 @@ public class PlayerMovement : MonoBehaviour
         if (!fastRunning) currAccelRunSpeed = initAccelRunspeed;
         //Debug.Log("ParryBDUR : " + parrybdur);
 
-        if (!pec.healing)rb.gravityScale = initGravScale    ;
+        if (!pec.healing && !pec.abilityMoving)rb.gravityScale = initGravScale    ;
 
+
+        if(pec.abilityMoving)
+        {
+            rb.gravityScale = 0;
+        }
         //Debug.Log("Dashing : " + dashing);
         //Debug.Log("JustDashed : " +justdashed);
 
@@ -328,7 +333,7 @@ public class PlayerMovement : MonoBehaviour
         if (fastRunning)
         {
             FastRunSpeed = currAccelRunSpeed;
-            if (dirX == dirXAtStartofAccel && isGrounded && Input.GetKey(KeyCode.LeftShift)) currAccelRunSpeed += 0.6f* Time.deltaTime * currAccelRunSpeed;// *currAccelRunSpeed*Time.deltaTime;
+            if (dirX == dirXAtStartofAccel && isGrounded && Input.GetKey(KeyCode.LeftShift)) currAccelRunSpeed += 1f* Time.deltaTime * currAccelRunSpeed;// *currAccelRunSpeed*Time.deltaTime;
             if (dirX == dirXAtStartofAccel && isGrounded && !Input.GetKey(KeyCode.LeftShift)) currAccelRunSpeed -= 30f * Time.deltaTime;
             if (dirX == 0 && isGrounded) currAccelRunSpeed -= currAccelRunSpeed/2*Time.deltaTime;
             if(dirX == -dirXAtStartofAccel && isGrounded) currAccelRunSpeed -= currAccelRunSpeed/1.25f*Time.deltaTime;
@@ -479,7 +484,7 @@ public class PlayerMovement : MonoBehaviour
 
 
 
-        if (Input.GetButtonDown("Jump") && !pec.healing){
+        if (Input.GetButtonDown("Jump") && !pec.healing && !pec.abilityMoving){
             if (IsGrounded())
             {
                 rb.velocity = new Vector2(rb.velocity.x, jforcemult * jumpforce * 1.5f  ) ;

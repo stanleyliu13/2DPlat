@@ -32,6 +32,8 @@ public class sandevistanMaker : MonoBehaviour
 
     void Update()
     {
+        findz.GetComponent<SpriteRenderer>().sortingOrder = 32767;
+
 
         timer +=Time.deltaTime * 5f;
         float t = Mathf.Repeat(timer, 1f);

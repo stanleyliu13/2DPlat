@@ -20,6 +20,7 @@ TagManager:
   - WallOverlapDamage
   - damageColl
   - SandevistanGhost
+  - playerProjectileHex
   layers:
   - Default
   - TransparentFX
@@ -37,7 +38,7 @@ TagManager:
   - EnemySword
   - ProjGround
   - HookLayer
-  - 
+  - PlayerProjectileLayer
   - 
   - 
   - 

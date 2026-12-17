@@ -26,6 +26,7 @@ public class SandyDisappScript : MonoBehaviour
     void Update()
     {
 
+
         if(pec.timeScale == 1)
         {
             if (firstFrame)

@@ -78,7 +78,7 @@ public class UniHpManager : MonoBehaviour
 
         timeSinceLastDamage += Time.deltaTime;
 
-        if (timeSinceLastDamage > 0f && timeSinceLastDamage < 0.175f)
+        if (timeSinceLastDamage > 0f && timeSinceLastDamage < 0.03f)
         {
             if (!damagesoundplayed)
             {

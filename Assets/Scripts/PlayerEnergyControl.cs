@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlayerEnergyControl : MonoBehaviour
 {
@@ -31,8 +32,7 @@ public class PlayerEnergyControl : MonoBehaviour
 
     
     [SerializeField] GameObject throwGrapple;
-    [SerializeField] GameObject hollowPurple;
-    [SerializeField] GameObject playerOrb;
+    [SerializeField] GameObject playerHexProj;
         
     public bool playerOrbSummoning = false;
     float orbSummonCd = 0.25f;
@@ -73,6 +73,11 @@ public class PlayerEnergyControl : MonoBehaviour
 
 
     float initscale = 0f;
+
+    Boolean tripletFinished = false;
+
+    int numRingsSummoned = 0;
+    List<GameObject> summonedHexOrbs = new List<GameObject>();
     void Update()
     {
         playerOrbSummoning = false;
@@ -107,30 +112,11 @@ public class PlayerEnergyControl : MonoBehaviour
             //energy -= 33f;
         }
 
-
-        if(Input.GetKey(KeyCode.Q) && Input.GetKey(KeyCode.W) && !healing && energy >= 33f)
-        {
-            energy -= 2f * Time.deltaTime;
-            abilityMoving = true;
-            playerOrbSummoning = true;
-            if(orbSummonCd <= 0f)
-            {
-                Vector2 pos = new Vector2(findz.transform.position.x + UnityEngine.Random.Range(-1f, 1f) * 20f, findz.transform.position.y + UnityEngine.Random.Range(-1f, 1f) * 20f); 
-                Instantiate(playerOrb, pos, Quaternion.identity);
-                orbSummonCd = 0.25f;
-            }
-            else
-            {
-                orbSummonCd -= Time.deltaTime;
-            }
-        }
-        else
-        {
-            playerOrbSummoning = false;
-        }
+        hexOrbFunc();
 
 
-        if(Input.GetKeyUp(KeyCode.Q) && superJumpTimer <= 0)
+
+        if (Input.GetKeyUp(KeyCode.Q) && superJumpTimer <= 0)
         {
             abilityMoving = false;
             playerOrbSummoning = false;
@@ -193,21 +179,6 @@ public class PlayerEnergyControl : MonoBehaviour
         }
 
 
-        /*
-
-        if (Input.GetKeyDown(KeyCode.T) && energy >= 1f)
-        {
-            energy -= 1f;
-
-
-            Vector2 pos = new Vector2(findz.transform.position.x + 10 * findz.mostrecdirX, findz.transform.position.y); 
-            slopsaki purpleScript = Instantiate(hollowPurple, pos, Quaternion.identity).GetComponent<slopsaki>();
-            purpleScript.speed = 70f;
-            purpleScript.dirX = findz.mostrecdirX;
-
-        }
-        */
-
 
         if(Input.GetKeyDown(KeyCode.T) && !timeSlowed && energy > 0)
         {
@@ -231,7 +202,7 @@ public class PlayerEnergyControl : MonoBehaviour
         if(timeSlowed)
         {
             //energy -= 20f * Time.deltaTime;
-            energy -= 1f * Time.deltaTime;
+            energy -= 8f * Time.deltaTime;
 
             if (energy <= 0f)
             {
@@ -297,7 +268,7 @@ public class PlayerEnergyControl : MonoBehaviour
 
             if(playerOrbSummoning)
             {
-                rb.velocity = new Vector2(- 60f,30f);
+                rb.velocity = new Vector2(0f,0f);
 
             }
 
@@ -314,6 +285,199 @@ public class PlayerEnergyControl : MonoBehaviour
             superJumpTimer = 0f;
         }
 
+
+    }
+    void hexOrbFunc()
+    {
+
+        if (Input.GetKeyUp(KeyCode.Q) || Input.GetKeyUp(KeyCode.W))
+        {
+            tripletFinished = false;
+            abilityMoving = false;
+        }
+
+        if (Input.GetKey(KeyCode.Q) && Input.GetKey(KeyCode.W) && !healing && !tripletFinished)
+        {
+            abilityMoving = true;
+            playerOrbSummoning = true;
+
+            if (orbSummonCd <= 0f)
+            {
+                float numProjectiles = 20;
+
+                for (int i = 0; i < numProjectiles * (numRingsSummoned + 1); i++)
+                {
+                    Vector2 playerpos = new Vector2(transform.position.x, transform.position.y);
+                    GameObject proje = Instantiate(playerHexProj, playerpos, Quaternion.identity);
+                    proje.GetComponent<playerHexProj>().initXDir = Mathf.Cos(i * 2 * Mathf.PI / (numProjectiles * (numRingsSummoned + 1)));
+                    proje.GetComponent<playerHexProj>().initYDir = Mathf.Sin(i * 2 * Mathf.PI / (numProjectiles * (numRingsSummoned + 1)));
+                    proje.GetComponent<playerHexProj>().startFiring = false;
+                    proje.GetComponent<playerHexProj>().speed = 50f * (numRingsSummoned / 1.2f + 1);
+                    proje.GetComponent<playerHexProj>().damageNum = numRingsSummoned/2;
+
+
+
+                    summonedHexOrbs.Add(proje);
+                }
+
+                numRingsSummoned++;
+
+                orbSummonCd = 0.25f * (numRingsSummoned + 1) * (numRingsSummoned + 1);
+
+            }
+            else
+            {
+                orbSummonCd -= Time.deltaTime;
+            }
+
+            if (numRingsSummoned == 3 && orbSummonCd < 0.25f * (numRingsSummoned + 1) * (numRingsSummoned + 1) / 1.5f)
+            {
+
+
+
+                Vector2 direction = new Vector2(0, 0);
+                Scene activeScene = SceneManager.GetActiveScene();
+
+                List<GameObject> rootObjects = new List<GameObject>();
+                activeScene.GetRootGameObjects(rootObjects);
+
+                float curMinDist = float.MaxValue;
+                Vector2 pos = new Vector2(0, 0);
+
+
+                foreach (GameObject rootObj in rootObjects)
+                {
+                    //Debug.Log(rootObj.name);
+                    if (rootObj.CompareTag("Monster") && rootObj.gameObject.activeInHierarchy)
+                    {
+                        if (Mathf.Abs((rootObj.transform.position - this.transform.position).magnitude) < curMinDist)
+                        {
+                            pos = rootObj.transform.position;
+                            curMinDist = Mathf.Abs((rootObj.transform.position - this.transform.position).magnitude);
+                            Debug.Log(rootObj.gameObject.transform.position);
+                            Debug.Log(rootObj.gameObject.transform.name);
+                        }
+                    }
+                }
+
+                direction = (pos - new Vector2(this.transform.position.x, this.transform.position.y)).normalized;
+
+
+
+
+
+                numRingsSummoned = 0;
+                for (int i = 0; i < summonedHexOrbs.Count; i++)
+                {
+                    if (summonedHexOrbs[i] != null)
+                    {
+                        summonedHexOrbs[i].GetComponent<playerHexProj>().finalXDir = direction.x;
+                        summonedHexOrbs[i].GetComponent<playerHexProj>().finalYDir = direction.y;
+                        summonedHexOrbs[i].GetComponent<playerHexProj>().startFiring = true;
+                    }
+
+
+
+                }
+
+
+
+
+
+
+
+                summonedHexOrbs.Clear();
+                playerOrbSummoning = false;
+                orbSummonCd = 0f;
+
+                tripletFinished = true;
+            }
+
+
+        }
+        else
+        {
+            numRingsSummoned = 0;
+
+
+            Vector2 direction = new Vector2(0, 0);
+            Scene activeScene = SceneManager.GetActiveScene();
+
+            List<GameObject> rootObjects = new List<GameObject>();
+            activeScene.GetRootGameObjects(rootObjects);
+
+            float curMinDist = float.MaxValue;
+            Vector2 pos = new Vector2(0, 0);
+
+
+            foreach (GameObject rootObj in rootObjects)
+            {
+                //Debug.Log(rootObj.name);
+                if (rootObj.CompareTag("Monster") && rootObj.gameObject.activeInHierarchy)
+                {
+                    if (Mathf.Abs((rootObj.transform.position - this.transform.position).magnitude) < curMinDist)
+                    {
+                        pos = rootObj.transform.position;
+                        curMinDist = Mathf.Abs((rootObj.transform.position - this.transform.position).magnitude);
+                        Debug.Log(rootObj.gameObject.transform.position);
+                        Debug.Log(rootObj.gameObject.transform.name);
+                    }
+                }
+            }
+
+            direction = (pos - new Vector2(this.transform.position.x, this.transform.position.y)).normalized;
+
+
+
+
+
+            numRingsSummoned = 0;
+            for (int i = 0; i < summonedHexOrbs.Count; i++)
+            {
+                if (summonedHexOrbs[i] != null)
+                {
+                    summonedHexOrbs[i].GetComponent<playerHexProj>().finalXDir = direction.x;
+                    summonedHexOrbs[i].GetComponent<playerHexProj>().finalYDir = direction.y;
+                    summonedHexOrbs[i].GetComponent<playerHexProj>().startFiring = true;
+                }
+            }
+
+
+            summonedHexOrbs.Clear();
+            playerOrbSummoning = false;
+            orbSummonCd = 0f;
+        }
+
+
+        if (findz.beinghit || findz.parrybdur > 0)
+        {
+
+
+            Vector2 direction = new Vector2(0, 0);
+            Scene activeScene = SceneManager.GetActiveScene();
+
+            List<GameObject> rootObjects = new List<GameObject>();
+            activeScene.GetRootGameObjects(rootObjects);
+
+            float curMinDist = float.MaxValue;
+            Vector2 pos = new Vector2(0, 0);
+
+
+            numRingsSummoned = 0;
+            for (int i = 0; i < summonedHexOrbs.Count; i++)
+            {
+                if (summonedHexOrbs[i] != null)
+                {
+                    summonedHexOrbs[i].GetComponent<playerHexProj>().dead = true;
+                    summonedHexOrbs[i].GetComponent<playerHexProj>().startFiring = true;
+                }
+            }
+            summonedHexOrbs.Clear();
+
+            abilityMoving = false;
+            playerOrbSummoning = false;
+            tripletFinished = true;
+        }
 
     }
 }

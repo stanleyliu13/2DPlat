@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 2348540209445764822}
   - component: {fileID: 1597683479891385731}
   - component: {fileID: 7449554798180285034}
-  m_Layer: 0
+  m_Layer: 16
   m_Name: HexProjectilePlayer
   m_TagString: playerProjectileHex
   m_Icon: {fileID: 0}

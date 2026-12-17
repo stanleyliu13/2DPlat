@@ -202,7 +202,7 @@ public class PlayerEnergyControl : MonoBehaviour
         if(timeSlowed)
         {
             //energy -= 20f * Time.deltaTime;
-            energy -= 8f * Time.deltaTime;
+            energy -= (8f + totalTimeSlowed  * 2) * Time.deltaTime;
 
             if (energy <= 0f)
             {

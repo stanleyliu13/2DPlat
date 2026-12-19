@@ -305,7 +305,7 @@ public class attack : MonoBehaviour
 
             if(attackbegan && attackType == 2)
             {
-                Findz.rb.velocity = new Vector2(-30, dashAttackSpeed/2);
+                Findz.rb.velocity = new Vector2(-50f, dashAttackSpeed/2);
                 Findz.acd = 0;
 
                 attackCollider.enabled = false;

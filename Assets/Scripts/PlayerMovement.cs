@@ -159,7 +159,7 @@ public class PlayerMovement : MonoBehaviour
         dashing = false;
         dashDur = 0;
 
-        pushbackamt = 60f;
+        pushbackamt = 80f;
 
         rb.velocity = new Vector2(0,0);
         Physics2D.queriesHitTriggers = false;

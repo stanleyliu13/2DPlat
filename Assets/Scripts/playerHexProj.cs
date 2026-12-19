@@ -156,6 +156,7 @@ public class playerHexProj : MonoBehaviour
 
         if (collision.CompareTag("Projectile"))
         {
+            Destroy(collision.gameObject);
             Destroy(this.gameObject);
         }
 

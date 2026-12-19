@@ -16,15 +16,14 @@ public class CameraController : MonoBehaviour
         pmov = FindObjectOfType<PlayerMovement>();
     }
 
+
+    float scale = 1f;
     void Update()
     {
         transform.position = new Vector3(playertransform.position.x, playertransform.position.y + 20, transform.position.z);
 
-        float scale = 1f;
-        scale = Mathf.Abs(pmov.rb.velocity.x / 500f);
-        scale = Mathf.Clamp(scale, 1f, 3f);
-        
 
-        cam.orthographicSize = 75 * scale;
+
+        cam.orthographicSize = 75;
     }
 }

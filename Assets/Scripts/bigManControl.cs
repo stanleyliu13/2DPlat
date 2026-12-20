@@ -12,6 +12,8 @@ public class bigManControl : MonoBehaviour
     Rigidbody2D rb;
     BoxCollider2D coll;
 
+    static float maxTimeAfterEndAttack = 0.5f;
+
 
     PlayerMovement player;
 
@@ -62,6 +64,8 @@ public class bigManControl : MonoBehaviour
     int mostrecdirX = 0;
     int mostrecdirY = 0;
 
+
+    float timeAfterAtkEnd = maxTimeAfterEndAttack;
     void Update()
     {
         anim.speed = pec.timeScale;
@@ -116,6 +120,16 @@ public class bigManControl : MonoBehaviour
         if (lastatkended)
         {
             
+            if(timeAfterAtkEnd > 0)
+            {
+
+                rb.velocity = new Vector2(0, 0);
+                anim.SetInteger("state", 0);
+                timeAfterAtkEnd -= Time.deltaTime;
+                return;
+
+            }
+
             rb.velocity = new Vector2(0, 0);
             anim.SetInteger("state", 0);
 
@@ -222,6 +236,7 @@ public class bigManControl : MonoBehaviour
             yvelocity = 0f;
 
             lastatkended = true;
+            timeAfterAtkEnd = maxTimeAfterEndAttack;
         }
         else
         {
@@ -307,6 +322,8 @@ public class bigManControl : MonoBehaviour
         {
             hraisetimer = 5f;
             lastatkended = true;
+            timeAfterAtkEnd = maxTimeAfterEndAttack;
+
         }
     }
 
@@ -358,6 +375,8 @@ public class bigManControl : MonoBehaviour
             
             bursttimer = 2f;
             lastatkended = true;
+            timeAfterAtkEnd = maxTimeAfterEndAttack;
+
         }
     }
 
@@ -435,6 +454,8 @@ public class bigManControl : MonoBehaviour
             hammerXspeed = -60f;
             hammerYspeed = 60f;
             HammerProjSummoned = false;
+            timeAfterAtkEnd = maxTimeAfterEndAttack;
+
         }
     }
 
@@ -525,6 +546,8 @@ public class bigManControl : MonoBehaviour
             rotSpeed = 10f;
             transform.rotation = Quaternion.Euler(0, 0, 0);
             gunTransformed = false;
+            timeAfterAtkEnd = maxTimeAfterEndAttack;
+
         }
     }
     float climbtimer = 1f;
@@ -621,6 +644,8 @@ public class bigManControl : MonoBehaviour
             climbspeed = 70f;
             climbDirX = 0f;
             climbDirY = 0f;
+            timeAfterAtkEnd = maxTimeAfterEndAttack;
+
         }
 
     }
